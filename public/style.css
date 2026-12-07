@@ -676,31 +676,6 @@ button {
   box-shadow: 0 0 0 3px rgba(27, 32, 25, 0.08);
 }
 
-.input-with-button {
-  position: relative;
-  display: flex;
-}
-
-.btn-detect-loc {
-  position: absolute;
-  right: 8px;
-  top: 50%;
-  transform: translateY(-50%);
-  background: #F0EAE1;
-  color: var(--color-text-dark);
-  padding: 6px 12px;
-  border-radius: var(--radius-pill);
-  font-size: 0.78rem;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.btn-detect-loc:hover {
-  background: var(--color-gold-btn);
-}
-
 .quick-pill-tags {
   display: flex;
   flex-wrap: wrap;
