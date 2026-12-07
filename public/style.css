@@ -799,6 +799,7 @@ button {
 
 /* Right Side: Map & Route Showcase */
 .route-map-panel {
+  min-width: 0;
   background-color: var(--color-cream-card);
   border-radius: var(--radius-card);
   padding: 30px;
