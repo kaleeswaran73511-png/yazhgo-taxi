@@ -39,6 +39,7 @@
         <a href="#book" class="nav-link">Book</a>
         <a href="#fleet" class="nav-link">Fleet</a>
         <a href="#outstation" class="nav-link">Outstation</a>
+        <a href="#destinations" class="nav-link">Destinations</a>
         <a href="#about" class="nav-link">About</a>
         <a href="#contact" class="nav-link">Contact</a>
       </nav>
@@ -68,6 +69,7 @@
         <a href="#book" class="drawer-link" onclick="closeMobileMenu()"><i data-lucide="calendar"></i> Book a Taxi</a>
         <a href="#fleet" class="drawer-link" onclick="closeMobileMenu()"><i data-lucide="car"></i> Choose Your Ride</a>
         <a href="#outstation" class="drawer-link" onclick="closeMobileMenu()"><i data-lucide="map"></i> Outstation Trips</a>
+        <a href="#destinations" class="drawer-link" onclick="closeMobileMenu()"><i data-lucide="map-pin"></i> Popular Destinations</a>
         <a href="#about" class="drawer-link" onclick="closeMobileMenu()"><i data-lucide="info"></i> About Us</a>
         <a href="#contact" class="drawer-link" onclick="closeMobileMenu()"><i data-lucide="mail"></i> Contact Us</a>
       </nav>
@@ -556,7 +558,158 @@
     </section>
 
     <!-- =========================================================================
-         SECTION 5: ABOUT US ("YAZHGO — MORE THAN JUST A TAXI")
+         SECTION 5: POPULAR DESTINATIONS (8 HD Place Cards + Mobile Carousel)
+         ========================================================================= -->
+    <section class="section destinations-section" id="destinations">
+      <div class="container">
+
+        <div class="section-title-wrap">
+          <span class="section-tag-gold">POPULAR DESTINATIONS</span>
+          <h2 class="serif-title">Explore Tamil Nadu in Comfort</h2>
+          <p class="serif-subtitle">Tap any destination below to book your one-way drop or round-trip cab instantly.</p>
+          <div class="mobile-swipe-hint">
+            <i data-lucide="move-horizontal"></i>
+            <span>Swipe to explore all 8 cities</span>
+          </div>
+        </div>
+
+        <div class="destinations-grid-8">
+
+          <!-- 1. Chennai -->
+          <article class="destination-card" onclick="selectDestination('Chennai', 150)">
+            <div class="dest-poster-wrap">
+              <img src="images/place-chennai.jpg" alt="Chennai — Marina & Central Drop Taxi" class="dest-poster-img" loading="lazy">
+            </div>
+            <div class="dest-card-footer">
+              <div class="dest-meta">
+                <span class="dest-tag">Capital Hub</span>
+                <span class="dest-sub">Airport &amp; City Drops</span>
+              </div>
+              <button type="button" class="btn-dest-book" aria-label="Book taxi to Chennai">
+                Book <i data-lucide="arrow-right"></i>
+              </button>
+            </div>
+          </article>
+
+          <!-- 2. Coimbatore -->
+          <article class="destination-card" onclick="selectDestination('Coimbatore', 510)">
+            <div class="dest-poster-wrap">
+              <img src="images/place-coimbatore.jpg" alt="Coimbatore — Outstation & Airport Taxi" class="dest-poster-img" loading="lazy">
+            </div>
+            <div class="dest-card-footer">
+              <div class="dest-meta">
+                <span class="dest-tag">Western Hub</span>
+                <span class="dest-sub">Gateway to Nilgiris</span>
+              </div>
+              <button type="button" class="btn-dest-book" aria-label="Book taxi to Coimbatore">
+                Book <i data-lucide="arrow-right"></i>
+              </button>
+            </div>
+          </article>
+
+          <!-- 3. Ooty -->
+          <article class="destination-card" onclick="selectDestination('Ooty', 560)">
+            <div class="dest-poster-wrap">
+              <img src="images/place-ooty.jpg" alt="Ooty The Nilgiris — Hill Station Cab" class="dest-poster-img" loading="lazy">
+            </div>
+            <div class="dest-card-footer">
+              <div class="dest-meta">
+                <span class="dest-tag">Hill Station</span>
+                <span class="dest-sub">Queen of Hill Stations</span>
+              </div>
+              <button type="button" class="btn-dest-book" aria-label="Book taxi to Ooty">
+                Book <i data-lucide="arrow-right"></i>
+              </button>
+            </div>
+          </article>
+
+          <!-- 4. Madurai -->
+          <article class="destination-card" onclick="selectDestination('Madurai', 460)">
+            <div class="dest-poster-wrap">
+              <img src="images/place-madurai.jpg" alt="Madurai — Temple City Drop Taxi" class="dest-poster-img" loading="lazy">
+            </div>
+            <div class="dest-card-footer">
+              <div class="dest-meta">
+                <span class="dest-tag">Heritage City</span>
+                <span class="dest-sub">Meenakshi Temple</span>
+              </div>
+              <button type="button" class="btn-dest-book" aria-label="Book taxi to Madurai">
+                Book <i data-lucide="arrow-right"></i>
+              </button>
+            </div>
+          </article>
+
+          <!-- 5. Thanjavur -->
+          <article class="destination-card" onclick="selectDestination('Thanjavur', 340)">
+            <div class="dest-poster-wrap">
+              <img src="images/place-thanjavur.jpg" alt="Thanjavur — Brihadeeswarar Temple Taxi" class="dest-poster-img" loading="lazy">
+            </div>
+            <div class="dest-card-footer">
+              <div class="dest-meta">
+                <span class="dest-tag">Chola Heritage</span>
+                <span class="dest-sub">Big Temple Tour</span>
+              </div>
+              <button type="button" class="btn-dest-book" aria-label="Book taxi to Thanjavur">
+                Book <i data-lucide="arrow-right"></i>
+              </button>
+            </div>
+          </article>
+
+          <!-- 6. Tiruchirappalli -->
+          <article class="destination-card" onclick="selectDestination('Tiruchirappalli', 330)">
+            <div class="dest-poster-wrap">
+              <img src="images/place-trichy.jpg" alt="Tiruchirappalli — Rockfort & Srirangam Cab" class="dest-poster-img" loading="lazy">
+            </div>
+            <div class="dest-card-footer">
+              <div class="dest-meta">
+                <span class="dest-tag">Central Hub</span>
+                <span class="dest-sub">Rockfort &amp; Srirangam</span>
+              </div>
+              <button type="button" class="btn-dest-book" aria-label="Book taxi to Tiruchirappalli">
+                Book <i data-lucide="arrow-right"></i>
+              </button>
+            </div>
+          </article>
+
+          <!-- 7. Rameswaram -->
+          <article class="destination-card" onclick="selectDestination('Rameswaram', 560)">
+            <div class="dest-poster-wrap">
+              <img src="images/place-rameswaram.jpg" alt="Rameswaram — Pilgrimage & Pamban Bridge Taxi" class="dest-poster-img" loading="lazy">
+            </div>
+            <div class="dest-card-footer">
+              <div class="dest-meta">
+                <span class="dest-tag">Sacred Island</span>
+                <span class="dest-sub">Pamban &amp; Temple</span>
+              </div>
+              <button type="button" class="btn-dest-book" aria-label="Book taxi to Rameswaram">
+                Book <i data-lucide="arrow-right"></i>
+              </button>
+            </div>
+          </article>
+
+          <!-- 8. Kanyakumari -->
+          <article class="destination-card" onclick="selectDestination('Kanyakumari', 705)">
+            <div class="dest-poster-wrap">
+              <img src="images/place-kanyakumari.jpg" alt="Kanyakumari — Sunrise & Triveni Sangam Taxi" class="dest-poster-img" loading="lazy">
+            </div>
+            <div class="dest-card-footer">
+              <div class="dest-meta">
+                <span class="dest-tag">Coastal Tip</span>
+                <span class="dest-sub">Sunrise &amp; Memorial</span>
+              </div>
+              <button type="button" class="btn-dest-book" aria-label="Book taxi to Kanyakumari">
+                Book <i data-lucide="arrow-right"></i>
+              </button>
+            </div>
+          </article>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         SECTION 6: ABOUT US ("YAZHGO — MORE THAN JUST A TAXI")
          ========================================================================= -->
     <section class="section about-section" id="about">
       <div class="container">

@@ -1106,7 +1106,137 @@ button {
 }
 
 /* ==========================================================================
-   SECTION 5: ABOUT US ("YAZHGO — MORE THAN JUST A TAXI")
+   SECTION 5: POPULAR DESTINATIONS (8 HD Place Cards + Mobile Carousel)
+   ========================================================================== */
+.destinations-section {
+  background-color: var(--color-cream-bg);
+}
+
+.mobile-swipe-hint {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 14px auto 0;
+  padding: 6px 16px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-gold-light);
+  border: 1px solid rgba(197, 160, 89, 0.35);
+  color: var(--color-dark-bg);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.mobile-swipe-hint svg {
+  width: 16px;
+  height: 16px;
+  color: var(--color-gold);
+}
+
+.destinations-grid-8 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+}
+
+.destination-card {
+  background-color: var(--color-cream-card);
+  border-radius: var(--radius-card);
+  border: 1px solid var(--color-border-warm);
+  box-shadow: var(--shadow-soft);
+  overflow: hidden;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  transition: var(--transition-smooth);
+}
+
+.destination-card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-card);
+  border-color: var(--color-gold);
+}
+
+.dest-poster-wrap {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  background-color: var(--color-dark-bg);
+}
+
+.dest-poster-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  display: block;
+  transition: transform 0.55s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.destination-card:hover .dest-poster-img {
+  transform: scale(1.04);
+}
+
+.dest-card-footer {
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background-color: #FFFFFF;
+  border-top: 1px solid var(--color-border-warm);
+}
+
+.dest-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.dest-tag {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-gold);
+}
+
+.dest-sub {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-text-dark);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.btn-dest-book {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-dark-bg);
+  color: #FFFFFF;
+  font-size: 0.8rem;
+  font-weight: 700;
+  flex-shrink: 0;
+  transition: var(--transition-smooth);
+}
+
+.btn-dest-book svg {
+  width: 14px;
+  height: 14px;
+}
+
+.destination-card:hover .btn-dest-book {
+  background-color: var(--color-gold-btn);
+  color: var(--color-dark-bg);
+}
+
+/* ==========================================================================
+   SECTION 6: ABOUT US ("YAZHGO — MORE THAN JUST A TAXI")
    ========================================================================== */
 .about-section {
   background-color: #FAF6F0;
@@ -1699,6 +1829,11 @@ button {
     grid-template-columns: repeat(2, 1fr);
   }
 
+  .destinations-grid-8 {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+
   .outstation-card-container {
     grid-template-columns: 1fr;
   }
@@ -1749,6 +1884,39 @@ button {
     grid-template-columns: 1fr;
   }
 
+  .mobile-swipe-hint {
+    display: inline-flex;
+  }
+
+  .destinations-grid-8 {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    gap: 14px;
+    padding: 6px 4px 18px;
+    margin: 0 -4px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .destinations-grid-8::-webkit-scrollbar {
+    display: none;
+  }
+
+  .destination-card {
+    flex: 0 0 72%;
+    scroll-snap-align: start;
+  }
+
+  .destination-card:hover {
+    transform: none;
+  }
+
+  .btn-dest-book {
+    min-height: 44px;
+    padding: 10px 16px;
+  }
+
   .form-row-2 {
     grid-template-columns: 1fr;
   }
@@ -1792,6 +1960,10 @@ button {
 }
 
 @media (max-width: 480px) {
+  .destination-card {
+    flex: 0 0 78%;
+  }
+
   .trust-bar-card {
     grid-template-columns: 1fr;
     gap: 12px;

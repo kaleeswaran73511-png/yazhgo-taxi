@@ -299,6 +299,19 @@ function scrollToBookingOutstation() {
   }
 }
 
+function selectDestination(city, estimatedKm = 150) {
+  switchCategory('outstation');
+  setDrop(city);
+  appState.estimatedDistance = estimatedKm;
+  calculateFareEstimate();
+
+  const bookSec = document.getElementById('book');
+  if (bookSec) {
+    bookSec.scrollIntoView({ behavior: 'smooth' });
+  }
+  showToast(`Destination set to ${city}! Enter pickup to book.`, 'success');
+}
+
 // ==========================================================================
 // FARE ESTIMATE ENGINE
 // ==========================================================================
