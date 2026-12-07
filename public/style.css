@@ -284,43 +284,6 @@ button {
   gap: 12px;
 }
 
-.btn-my-bookings {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 9px 18px;
-  border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(197, 160, 89, 0.35);
-  color: #FFFFFF;
-  font-size: 0.88rem;
-  font-weight: 600;
-  transition: var(--transition-smooth);
-}
-
-.btn-my-bookings:hover {
-  background: rgba(197, 160, 89, 0.18);
-  border-color: var(--color-gold);
-  color: var(--color-gold);
-}
-
-.btn-attach-taxi {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 9px 18px;
-  border-radius: var(--radius-pill);
-  background-color: var(--color-gold-btn);
-  color: var(--color-dark-bg);
-  font-size: 0.88rem;
-  font-weight: 700;
-}
-
-.btn-attach-taxi:hover {
-  background-color: var(--color-gold-btn-hover);
-  transform: translateY(-1px);
-}
-
 .mobile-toggle {
   display: none;
   background: transparent;
@@ -1336,243 +1299,6 @@ button {
 }
 
 /* ==========================================================================
-   SECTION 7: MY BOOKINGS CUSTOMER PORTAL (Bottom Strip View)
-   ========================================================================== */
-.my-bookings-section {
-  background-color: #FAF6F0;
-  padding-bottom: 100px;
-}
-
-.portal-card-wrapper {
-  background-color: var(--color-cream-card);
-  border-radius: var(--radius-card);
-  border: 1px solid var(--color-border-warm);
-  box-shadow: var(--shadow-card);
-  overflow: hidden;
-}
-
-.portal-header-bar {
-  background-color: var(--color-dark-bg);
-  padding: 16px 28px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.portal-brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: #FFFFFF;
-  font-family: var(--font-serif);
-  font-size: 1.25rem;
-  font-weight: 700;
-}
-
-.portal-brand svg {
-  color: var(--color-gold);
-}
-
-.portal-lookup-wrap {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.portal-lookup-wrap input {
-  padding: 8px 14px;
-  border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  color: #FFFFFF;
-  font-size: 0.85rem;
-  width: 220px;
-}
-
-.portal-lookup-wrap input::placeholder {
-  color: #B5B0A6;
-}
-
-.btn-gold-sm {
-  background-color: var(--color-gold-btn);
-  color: var(--color-dark-bg);
-  padding: 8px 16px;
-  border-radius: var(--radius-pill);
-  font-size: 0.82rem;
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.portal-body-grid {
-  display: grid;
-  grid-template-columns: 260px 1fr;
-  min-height: 380px;
-}
-
-.portal-user-sidebar {
-  background-color: #F8F4EE;
-  border-right: 1px solid var(--color-border-warm);
-  padding: 28px 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-
-.user-profile-badge {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.user-avatar-circle {
-  width: 48px;
-  height: 48px;
-  border-radius: var(--radius-pill);
-  background-color: var(--color-dark-bg);
-  color: var(--color-gold);
-  font-size: 1.3rem;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.user-name-display {
-  display: block;
-  font-size: 0.95rem;
-  color: var(--color-text-dark);
-}
-
-.user-email-display {
-  font-size: 0.78rem;
-  color: var(--color-text-muted);
-}
-
-.portal-menu-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.portal-menu-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 14px;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--color-text-body);
-  font-weight: 600;
-  font-size: 0.9rem;
-  text-align: left;
-}
-
-.portal-menu-item.active, .portal-menu-item:hover {
-  background: var(--color-dark-bg);
-  color: #FFFFFF;
-}
-
-.portal-main-pane {
-  padding: 30px;
-}
-
-.pane-heading {
-  font-family: var(--font-serif);
-  font-size: 1.6rem;
-  font-weight: 700;
-  color: var(--color-text-dark);
-  margin-bottom: 4px;
-}
-
-.pane-sub {
-  font-size: 0.88rem;
-  color: var(--color-text-muted);
-  margin-bottom: 24px;
-}
-
-/* Bookings Table */
-.table-responsive {
-  width: 100%;
-  overflow-x: auto;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--color-border-warm);
-}
-
-.bookings-portal-table {
-  width: 100%;
-  border-collapse: collapse;
-  text-align: left;
-  min-width: 620px;
-}
-
-.bookings-portal-table th {
-  background-color: var(--color-dark-bg);
-  color: #FFFFFF;
-  padding: 12px 16px;
-  font-size: 0.85rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-}
-
-.bookings-portal-table td {
-  padding: 14px 16px;
-  border-bottom: 1px solid #EFEAE2;
-  font-size: 0.88rem;
-  color: var(--color-text-dark);
-}
-
-.bookings-portal-table tr:hover td {
-  background-color: #FAF6F0;
-}
-
-.booking-id-tag {
-  font-weight: 800;
-  color: var(--color-gold);
-}
-
-.status-pill {
-  display: inline-block;
-  padding: 4px 12px;
-  border-radius: var(--radius-pill);
-  font-size: 0.78rem;
-  font-weight: 700;
-}
-
-.status-pill.ongoing {
-  background-color: var(--color-status-green-bg);
-  color: var(--color-status-green);
-}
-
-.btn-table-action {
-  background-color: var(--color-dark-bg);
-  color: #FFFFFF;
-  padding: 6px 14px;
-  border-radius: var(--radius-pill);
-  font-size: 0.78rem;
-  font-weight: 600;
-}
-
-.btn-table-action:hover {
-  background-color: #2D352A;
-  color: var(--color-gold);
-}
-
-.portal-empty-state {
-  text-align: center;
-  padding: 50px 20px;
-  color: var(--color-text-muted);
-}
-
-.portal-empty-state svg {
-  width: 44px;
-  height: 44px;
-  margin: 0 auto 12px auto;
-  opacity: 0.5;
-}
-
-/* ==========================================================================
    FOOTER
    ========================================================================== */
 .site-footer {
@@ -1856,12 +1582,6 @@ button {
   margin-bottom: 8px;
 }
 
-.driver-onboard-form {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
 .video-modal-sheet {
   max-width: 640px;
 }
@@ -2005,15 +1725,6 @@ button {
     grid-template-columns: 1fr;
   }
 
-  .portal-body-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .portal-user-sidebar {
-    border-right: none;
-    border-bottom: 1px solid var(--color-border-warm);
-  }
-
   .footer-grid {
     grid-template-columns: 1fr 1fr;
   }
@@ -2026,18 +1737,6 @@ button {
 
   .mobile-toggle {
     display: flex;
-  }
-
-  .btn-attach-taxi {
-    display: none;
-  }
-
-  .btn-my-bookings span {
-    display: none;
-  }
-
-  .btn-my-bookings {
-    padding: 8px 12px;
   }
 
   .trust-bar-card {
@@ -2063,21 +1762,6 @@ button {
     text-align: left;
   }
 
-  .portal-header-bar {
-    flex-direction: column;
-    gap: 12px;
-    align-items: stretch;
-  }
-
-  .portal-lookup-wrap {
-    width: 100%;
-  }
-
-  .portal-lookup-wrap input {
-    flex-grow: 1;
-    width: auto;
-  }
-
   .footer-grid {
     grid-template-columns: 1fr;
   }
@@ -2093,8 +1777,7 @@ button {
   /* Prevent iOS Safari auto-zoom on input focus */
   .form-group input,
   .form-group select,
-  .form-group textarea,
-  .portal-lookup-wrap input {
+  .form-group textarea {
     font-size: 16px;
   }
 
@@ -2105,10 +1788,6 @@ button {
   .btn {
     min-height: 44px;
     touch-action: manipulation;
-  }
-
-  .table-responsive {
-    -webkit-overflow-scrolling: touch;
   }
 }
 

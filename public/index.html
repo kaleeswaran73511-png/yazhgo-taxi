@@ -45,13 +45,6 @@
 
       <!-- Right Action Items -->
       <div class="nav-actions">
-        <a href="#my-bookings" class="btn-my-bookings" id="navMyBookingsBtn">
-          <i data-lucide="user"></i>
-          <span>My Bookings</span>
-        </a>
-        <button class="btn-attach-taxi" onclick="openDriverModal()">
-          <i data-lucide="user-plus"></i> Attach Taxi
-        </button>
         <!-- Mobile Menu Toggle Button -->
         <button class="mobile-toggle" id="mobileToggle" aria-label="Toggle navigation menu">
           <i data-lucide="menu" id="menuIcon"></i>
@@ -77,12 +70,8 @@
         <a href="#outstation" class="drawer-link" onclick="closeMobileMenu()"><i data-lucide="map"></i> Outstation Trips</a>
         <a href="#about" class="drawer-link" onclick="closeMobileMenu()"><i data-lucide="info"></i> About Us</a>
         <a href="#contact" class="drawer-link" onclick="closeMobileMenu()"><i data-lucide="mail"></i> Contact Us</a>
-        <a href="#my-bookings" class="drawer-link" onclick="closeMobileMenu()"><i data-lucide="user-check"></i> My Bookings</a>
       </nav>
       <div class="drawer-footer">
-        <button class="btn btn-gold btn-block" onclick="closeMobileMenu(); openDriverModal();">
-          <i data-lucide="user-plus"></i> Attach Your Taxi
-        </button>
         <a href="tel:+919489038346" class="drawer-phone">
           <i data-lucide="phone-call"></i> 24/7 Helpline: +91 94890 38346
         </a>
@@ -711,106 +700,6 @@
       </div>
     </section>
 
-    <!-- =========================================================================
-         SECTION 7: MY BOOKINGS CUSTOMER PORTAL (Bottom Strip View)
-         ========================================================================= -->
-    <section class="section my-bookings-section" id="my-bookings">
-      <div class="container">
-        
-        <div class="portal-card-wrapper">
-          
-          <!-- Portal Header Bar -->
-          <div class="portal-header-bar">
-            <div class="portal-brand">
-              <i data-lucide="car"></i>
-              <span>YazhGo Customer Portal</span>
-            </div>
-            <div class="portal-lookup-wrap">
-              <input type="tel" id="bookingLookupPhone" placeholder="Enter Mobile to find bookings" maxlength="10">
-              <button type="button" class="btn btn-gold-sm" onclick="lookupMyBookings()">
-                <i data-lucide="search"></i> Track
-              </button>
-            </div>
-          </div>
-
-          <div class="portal-body-grid">
-            
-            <!-- Left User Profile Sidebar -->
-            <div class="portal-user-sidebar">
-              <div class="user-profile-badge">
-                <div class="user-avatar-circle" id="userAvatar">K</div>
-                <div class="user-profile-meta">
-                  <strong class="user-name-display" id="userNameDisplay">Customer Account</strong>
-                  <span class="user-email-display" id="userEmailDisplay">Active Passenger</span>
-                </div>
-              </div>
-
-              <div class="portal-menu-list">
-                <button type="button" class="portal-menu-item active" onclick="switchPortalTab('bookings')">
-                  <i data-lucide="calendar"></i> My Bookings
-                </button>
-                <button type="button" class="portal-menu-item" onclick="switchPortalTab('profile')">
-                  <i data-lucide="user"></i> Passenger Profile
-                </button>
-                <button type="button" class="portal-menu-item" onclick="clearMyBookingsSession()">
-                  <i data-lucide="log-out"></i> Reset View
-                </button>
-              </div>
-            </div>
-
-            <!-- Right Bookings Management Table -->
-            <div class="portal-main-pane">
-              <div class="pane-title-wrap">
-                <h3 class="pane-heading">My Bookings</h3>
-                <p class="pane-sub">Track your trips and manage your taxi bookings.</p>
-              </div>
-
-              <div class="table-responsive">
-                <table class="bookings-portal-table" id="portalTable">
-                  <thead>
-                    <tr>
-                      <th>Booking ID</th>
-                      <th>Pickup</th>
-                      <th>Drop</th>
-                      <th>Date &amp; Time</th>
-                      <th>Vehicle</th>
-                      <th>Status</th>
-                      <th>Action</th>
-                    </tr>
-                  </thead>
-                  <tbody id="portalTableBody">
-                    <!-- Populated dynamically via script.js -->
-                    <tr>
-                      <td><span class="booking-id-tag">YZG-202611</span></td>
-                      <td>Tambaram</td>
-                      <td>Chennai Central</td>
-                      <td>Today &bull; 10:30 AM</td>
-                      <td>Sedan Prime</td>
-                      <td><span class="status-pill ongoing">On Going</span></td>
-                      <td>
-                        <button class="btn-table-action" onclick="viewBookingDetailsModal('YZG-202611')">
-                          View Details &rarr;
-                        </button>
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-
-              <div class="portal-empty-state" id="portalEmptyState" style="display: none;">
-                <i data-lucide="calendar-x"></i>
-                <p>No active bookings found. Book a ride above to view your scheduled journeys here.</p>
-              </div>
-
-            </div>
-
-          </div>
-
-        </div>
-
-      </div>
-    </section>
-
   </main>
 
   <!-- =========================================================================
@@ -846,8 +735,8 @@
             <li><a href="#book">Book a Taxi</a></li>
             <li><a href="#fleet">Our Fleet</a></li>
             <li><a href="#outstation">Outstation Trips</a></li>
-            <li><a href="#my-bookings">Track Booking</a></li>
-            <li><a href="javascript:void(0)" onclick="openDriverModal()">Attach Taxi Partner</a></li>
+            <li><a href="#about">About Us</a></li>
+            <li><a href="#contact">Contact Us</a></li>
           </ul>
         </div>
 
@@ -956,50 +845,7 @@
     </div>
   </div>
 
-  <!-- 2. Driver Partner Registration Modal -->
-  <div class="modal-backdrop" id="driverPartnerModal" style="display: none;">
-    <div class="modal-sheet">
-      <button class="modal-close-btn" onclick="closeModal('driverPartnerModal')">&times;</button>
-      
-      <div class="modal-tag-gold"><i data-lucide="user-plus"></i> Partner Onboarding</div>
-      <h3 class="modal-heading">Attach Your Taxi to YazhGo</h3>
-      <p class="modal-description">
-        Join 2,400+ vehicle owners earning guaranteed income with daily outstation trips and lowest commission deductions.
-      </p>
-
-      <form class="driver-onboard-form" onsubmit="handleDriverSubmit(event)">
-        <div class="form-group">
-          <label for="driverName">Driver / Vehicle Owner Name</label>
-          <input type="text" id="driverName" placeholder="Full name as in Driving License" required>
-        </div>
-        <div class="form-row-2">
-          <div class="form-group">
-            <label for="driverPhone">Mobile Number</label>
-            <input type="tel" id="driverPhone" placeholder="10-digit mobile" pattern="[0-9]{10}" required>
-          </div>
-          <div class="form-group">
-            <label for="driverCity">Operating City</label>
-            <input type="text" id="driverCity" placeholder="e.g. Chennai, Madurai" required>
-          </div>
-        </div>
-        <div class="form-row-2">
-          <div class="form-group">
-            <label for="driverCarModel">Vehicle Model</label>
-            <input type="text" id="driverCarModel" placeholder="e.g. Etios, Ertiga, Crysta" required>
-          </div>
-          <div class="form-group">
-            <label for="driverCarNumber">Vehicle Number</label>
-            <input type="text" id="driverCarNumber" placeholder="e.g. TN 01 AB 1234" required>
-          </div>
-        </div>
-        <button type="submit" class="btn btn-gold-pill btn-block" id="driverSubmitBtn">
-          <span>Submit Partner Application</span> &rarr;
-        </button>
-      </form>
-    </div>
-  </div>
-
-  <!-- 3. Video Showcase Modal -->
+  <!-- 2. Video Showcase Modal -->
   <div class="modal-backdrop" id="videoModal" style="display: none;">
     <div class="modal-sheet video-modal-sheet">
       <button class="modal-close-btn" onclick="closeModal('videoModal')">&times;</button>

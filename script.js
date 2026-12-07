@@ -1,7 +1,7 @@
 /* ==========================================================================
    YAZHGO TAXI — CLIENT-SIDE JAVASCRIPT & BOOKING ENGINE
    Handles luxury UI interactions, fare estimation, Telegram API dispatch,
-   WhatsApp confirmation, and persistent "My Bookings" customer portal.
+   and WhatsApp confirmation.
    ========================================================================== */
 
 // Detect API base URL (supports both same-host Render and cross-host GitHub Pages)
@@ -54,9 +54,7 @@ let appState = {
   activeCategory: 'outstation',  // 'local', 'outstation', 'luxury'
   tripMode: 'one-way',          // 'one-way', 'round-trip'
   selectedVehicle: 'sedan',     // 'sedan', 'suv', 'crysta', 'tempo'
-  estimatedDistance: 150,       // Estimated km for current route
-  activePortalTab: 'bookings',
-  recentBookings: []
+  estimatedDistance: 150        // Estimated km for current route
 };
 
 // DOM Content Loaded Initializer
@@ -64,7 +62,6 @@ document.addEventListener('DOMContentLoaded', () => {
   initLucide();
   initDateDefaults();
   initMobileMenuEvents();
-  initMyBookingsPortal();
   calculateFareEstimate();
 });
 
@@ -407,24 +404,6 @@ async function handleBookingSubmit(event) {
     }
   }
 
-  // Save to Local Storage for "My Bookings" Portal
-  const newBooking = {
-    id: bookingId,
-    pickup,
-    drop,
-    dateTime: `${date} • ${time}`,
-    vehicle: veh.shortName,
-    tripMode: appState.tripMode === 'round-trip' ? 'Round Trip' : 'One-Way Drop',
-    status: 'On Going',
-    customerName: name,
-    customerPhone: phone,
-    ratePerKm: `₹${ratePerKm}/km`,
-    createdAt: new Date().toISOString()
-  };
-
-  saveBookingToStorage(newBooking);
-  renderPortalTable();
-
   // Update Confirmation Modal
   document.getElementById('modalCustomerName').textContent = name;
   document.getElementById('modalTicketId').textContent = bookingId;
@@ -481,48 +460,6 @@ function bookViaWhatsAppInstant() {
   window.open(`https://wa.me/919489038346?text=${msg}`, '_blank');
 }
 
-// Driver Partner Registration Form
-async function handleDriverSubmit(event) {
-  event.preventDefault();
-  const name = document.getElementById('driverName').value.trim();
-  const phone = document.getElementById('driverPhone').value.trim();
-  const city = document.getElementById('driverCity').value.trim();
-  const carModel = document.getElementById('driverCarModel').value.trim();
-  const carNumber = document.getElementById('driverCarNumber').value.trim();
-
-  const driverBtn = document.getElementById('driverSubmitBtn');
-  if (driverBtn) {
-    driverBtn.disabled = true;
-    driverBtn.innerHTML = `<span>Submitting Application...</span>`;
-  }
-
-  try {
-    await fetch(`${API_BASE_URL}/api/partners`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, phone, city, carModel, carNumber })
-    });
-  } catch (err) {
-    console.warn('Driver API error:', err.message);
-  } finally {
-    if (driverBtn) {
-      driverBtn.disabled = false;
-      driverBtn.innerHTML = `<span>Submit Partner Application</span> &rarr;`;
-    }
-  }
-
-  closeModal('driverPartnerModal');
-  showToast(`Application received! Welcome to YazhGo, ${name}!`, 'success');
-
-  const waDriverMsg = `*Driver Partner Application - YazhGo Taxi*%0A` +
-    `Name: ${name}%0A` +
-    `Phone: ${phone}%0A` +
-    `City: ${city}%0A` +
-    `Vehicle: ${carModel} (${carNumber})`;
-
-  window.open(`https://wa.me/919489038346?text=${waDriverMsg}`, '_blank');
-}
-
 // Contact Form Handler
 function handleContactSubmit(event) {
   event.preventDefault();
@@ -539,170 +476,6 @@ function handleContactSubmit(event) {
 
   window.open(`https://wa.me/919489038346?text=${waContactMsg}`, '_blank');
   event.target.reset();
-}
-
-// ==========================================================================
-// "MY BOOKINGS" CUSTOMER PORTAL STORAGE & DISPLAY
-// ==========================================================================
-function saveBookingToStorage(booking) {
-  let list = [];
-  try {
-    const raw = localStorage.getItem('yazhgo_my_bookings');
-    list = raw ? JSON.parse(raw) : [];
-  } catch (e) {
-    list = [];
-  }
-
-  list.unshift(booking);
-  if (list.length > 20) list = list.slice(0, 20);
-
-  try {
-    localStorage.setItem('yazhgo_my_bookings', JSON.stringify(list));
-    localStorage.setItem('yazhgo_last_phone', booking.customerPhone);
-    localStorage.setItem('yazhgo_last_name', booking.customerName);
-  } catch (e) {}
-
-  appState.recentBookings = list;
-}
-
-function initMyBookingsPortal() {
-  let list = [];
-  try {
-    const raw = localStorage.getItem('yazhgo_my_bookings');
-    list = raw ? JSON.parse(raw) : [];
-    const lastName = localStorage.getItem('yazhgo_last_name');
-    if (lastName) {
-      const nameEl = document.getElementById('userNameDisplay');
-      const avatarEl = document.getElementById('userAvatar');
-      if (nameEl) nameEl.textContent = lastName;
-      if (avatarEl) avatarEl.textContent = lastName.charAt(0).toUpperCase();
-    }
-  } catch (e) {
-    list = [];
-  }
-
-  // If empty, insert a demo booking so the table matches the reference graphic
-  if (list.length === 0) {
-    list = [
-      {
-        id: 'RX20261105',
-        pickup: 'Tambaram',
-        drop: 'Chennai Central',
-        dateTime: '06 Nov 2026 • 10:30 AM',
-        vehicle: 'Sedan',
-        tripMode: 'One-Way Drop',
-        status: 'On Going',
-        customerName: 'Kaleeswaran',
-        customerPhone: '9489038346',
-        ratePerKm: '₹15/km'
-      }
-    ];
-    try {
-      localStorage.setItem('yazhgo_my_bookings', JSON.stringify(list));
-    } catch (e) {}
-  }
-
-  appState.recentBookings = list;
-  renderPortalTable();
-}
-
-function renderPortalTable(filteredList = null) {
-  const tableBody = document.getElementById('portalTableBody');
-  const emptyState = document.getElementById('portalEmptyState');
-  const table = document.getElementById('portalTable');
-  if (!tableBody) return;
-
-  const data = filteredList || appState.recentBookings;
-
-  if (data.length === 0) {
-    if (table) table.style.display = 'none';
-    if (emptyState) emptyState.style.display = 'block';
-    tableBody.innerHTML = '';
-    return;
-  }
-
-  if (table) table.style.display = 'table';
-  if (emptyState) emptyState.style.display = 'none';
-
-  tableBody.innerHTML = data.map(b => `
-    <tr>
-      <td><span class="booking-id-tag">${b.id}</span></td>
-      <td><strong>${escapeHtml(b.pickup)}</strong></td>
-      <td><strong>${escapeHtml(b.drop)}</strong></td>
-      <td>${escapeHtml(b.dateTime)}</td>
-      <td>${escapeHtml(b.vehicle)}</td>
-      <td><span class="status-pill ongoing">${escapeHtml(b.status || 'Confirmed')}</span></td>
-      <td>
-        <button class="btn-table-action" onclick="viewBookingDetailsModal('${b.id}')">
-          View Details &rarr;
-        </button>
-      </td>
-    </tr>
-  `).join('');
-
-  initLucide();
-}
-
-function lookupMyBookings() {
-  const query = document.getElementById('bookingLookupPhone').value.trim();
-  if (!query) {
-    renderPortalTable();
-    showToast('Showing all recent trips', 'info');
-    return;
-  }
-
-  const filtered = appState.recentBookings.filter(b => 
-    (b.customerPhone && b.customerPhone.includes(query)) ||
-    (b.id && b.id.toLowerCase().includes(query.toLowerCase())) ||
-    (b.pickup && b.pickup.toLowerCase().includes(query.toLowerCase())) ||
-    (b.drop && b.drop.toLowerCase().includes(query.toLowerCase()))
-  );
-
-  renderPortalTable(filtered);
-  showToast(`Found ${filtered.length} booking(s)`, 'success');
-}
-
-function viewBookingDetailsModal(bookingId) {
-  const b = appState.recentBookings.find(item => item.id === bookingId);
-  if (!b) return;
-
-  document.getElementById('modalCustomerName').textContent = b.customerName || 'Passenger';
-  document.getElementById('modalTicketId').textContent = b.id;
-  document.getElementById('modalTicketRoute').textContent = `${b.pickup} → ${b.drop}`;
-  document.getElementById('modalTicketDateTime').textContent = b.dateTime;
-  document.getElementById('modalTicketVehicle').textContent = b.vehicle;
-  document.getElementById('modalTicketMode').textContent = b.tripMode;
-  document.getElementById('modalTicketFare').textContent = `${b.ratePerKm || '₹15/km'} (Billed on actuals)`;
-
-  const waBtn = document.getElementById('modalWhatsAppDispatchLink');
-  if (waBtn) {
-    const waMsg = `*Trip Status Enquiry - YazhGo Taxi*%0A` +
-      `Booking ID: ${b.id}%0A` +
-      `Route: ${b.pickup} to ${b.drop}%0A` +
-      `Date: ${b.dateTime}%0A` +
-      `Please update driver assignment status.`;
-    waBtn.href = `https://wa.me/919489038346?text=${waMsg}`;
-  }
-
-  openModal('bookingSuccessModal');
-}
-
-function switchPortalTab(tab) {
-  const items = document.querySelectorAll('.portal-menu-item');
-  items.forEach(i => i.classList.remove('active'));
-  if (event && event.currentTarget) {
-    event.currentTarget.classList.add('active');
-  }
-  if (tab === 'profile') {
-    showToast('Profile: Passenger account active with 24/7 dedicated support', 'info');
-  } else {
-    renderPortalTable();
-  }
-}
-
-function clearMyBookingsSession() {
-  showToast('Booking view refreshed.', 'info');
-  initMyBookingsPortal();
 }
 
 // ==========================================================================
@@ -723,10 +496,6 @@ function closeModal(id) {
     modal.style.display = 'none';
     document.body.style.overflow = '';
   }
-}
-
-function openDriverModal() {
-  openModal('driverPartnerModal');
 }
 
 function openVideoModal() {
