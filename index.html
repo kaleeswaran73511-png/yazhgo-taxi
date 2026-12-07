@@ -20,6 +20,9 @@
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
 
+  <!-- Leaflet Interactive GIS Map -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -311,85 +314,69 @@
             </form>
           </div>
 
-          <!-- Right Side: Stylized Interactive Route Map -->
+          <!-- Right Side: Accurate Tamil Nadu 38-District Interactive Route Map -->
           <div class="route-map-panel">
-            <div class="map-card-inner">
+            <div class="map-card-inner tn-map-card">
               <div class="map-header">
-                <div class="map-badge"><i data-lucide="compass"></i> Live Route Planner</div>
-                <h3 class="map-title">South India Route Network</h3>
-                <p class="map-sub">Click any destination to pre-fill your trip route instantly.</p>
+                <div class="map-badge"><i data-lucide="compass"></i> Tamil Nadu Route Network</div>
+                <h3 class="map-title">All 38 Districts &amp; Major Hubs</h3>
+                <p class="map-sub">Click any city photo on the map to inspect routes or set pickup/drop. Zoom &amp; pan enabled.</p>
               </div>
 
-              <!-- Stylized Vector Map Canvas -->
-              <div class="map-visual-container">
-                <svg viewBox="0 0 500 450" class="svg-route-map">
-                  <defs>
-                    <linearGradient id="routeGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stop-color="#C5A059" stop-opacity="0.9" />
-                      <stop offset="100%" stop-color="#1B2019" stop-opacity="0.8" />
-                    </linearGradient>
-                    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
-                      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#1B2019" flood-opacity="0.25" />
-                    </filter>
-                  </defs>
+              <!-- Interactive Leaflet GIS Map Canvas -->
+              <div class="tn-map-stage">
+                <div id="tnRouteMap" class="tn-leaflet-map" aria-label="Interactive Tamil Nadu 38-District Route Network Map"></div>
 
-                  <!-- Land Background Tint -->
-                  <path d="M 50,40 Q 250,20 450,50 Q 480,250 430,410 Q 250,440 60,390 Z" fill="#F4EDE4" stroke="#E5DACD" stroke-width="2" />
-                  
-                  <!-- Curved Road Paths -->
-                  <path d="M 380,120 Q 340,190 320,240" class="map-road-line dashed" />
-                  <path d="M 380,120 Q 260,140 180,170" class="map-road-line dashed" />
-                  <path d="M 380,120 Q 260,250 140,290" class="map-road-line dashed" />
-                  <path d="M 380,120 Q 300,280 240,360" class="map-road-line dashed" />
-                  
-                  <!-- Main Hub Pin: Chennai -->
-                  <g class="map-pin-hub" onclick="setPickup('Chennai')">
-                    <circle cx="380" cy="120" r="16" fill="#1B2019" filter="url(#glow)"/>
-                    <circle cx="380" cy="120" r="7" fill="#C5A059" />
-                    <text x="396" y="125" class="map-label hub">Chennai (Hub)</text>
-                  </g>
+                <!-- Map Legend -->
+                <div class="tn-map-legend" aria-label="Map Legend">
+                  <span class="legend-item"><span class="legend-swatch swatch-district"></span> 38 TN Districts</span>
+                  <span class="legend-item"><span class="legend-swatch swatch-hub"></span> City Hub</span>
+                  <span class="legend-item"><span class="legend-swatch swatch-route"></span> Illustrative Connection</span>
+                </div>
 
-                  <!-- Destination Pin: Pondicherry -->
-                  <g class="map-pin-dest" onclick="setQuickRoute('Chennai', 'Pondicherry')">
-                    <circle cx="320" cy="240" r="12" fill="#FFFFFF" stroke="#1B2019" stroke-width="3" filter="url(#glow)"/>
-                    <circle cx="320" cy="240" r="5" fill="#C5A059" />
-                    <text x="338" y="244" class="map-label">Pondicherry (150 km)</text>
-                  </g>
+                <!-- Honest Fallback if Map/GeoJSON Unavailable -->
+                <div id="tnMapFallback" class="tn-map-fallback" style="display: none;">
+                  <i data-lucide="map-off"></i>
+                  <p>Interactive map is temporarily unavailable. Select a destination below to pre-fill your trip.</p>
+                </div>
 
-                  <!-- Destination Pin: Bangalore -->
-                  <g class="map-pin-dest" onclick="setQuickRoute('Chennai', 'Bangalore')">
-                    <circle cx="180" cy="170" r="12" fill="#FFFFFF" stroke="#1B2019" stroke-width="3" filter="url(#glow)"/>
-                    <circle cx="180" cy="170" r="5" fill="#C5A059" />
-                    <text x="90" y="174" class="map-label">Bangalore (350 km)</text>
-                  </g>
-
-                  <!-- Destination Pin: Coimbatore -->
-                  <g class="map-pin-dest" onclick="setQuickRoute('Chennai', 'Coimbatore')">
-                    <circle cx="140" cy="290" r="12" fill="#FFFFFF" stroke="#1B2019" stroke-width="3" filter="url(#glow)"/>
-                    <circle cx="140" cy="290" r="5" fill="#C5A059" />
-                    <text x="50" y="294" class="map-label">Coimbatore (510 km)</text>
-                  </g>
-
-                  <!-- Destination Pin: Madurai -->
-                  <g class="map-pin-dest" onclick="setQuickRoute('Chennai', 'Madurai')">
-                    <circle cx="240" cy="360" r="12" fill="#FFFFFF" stroke="#1B2019" stroke-width="3" filter="url(#glow)"/>
-                    <circle cx="240" cy="360" r="5" fill="#C5A059" />
-                    <text x="258" y="364" class="map-label">Madurai (460 km)</text>
-                  </g>
-                </svg>
+                <!-- Selected Destination Detail Card (on Marker Click) -->
+                <div id="tnMapDetailCard" class="tn-detail-card" style="display: none;">
+                  <button type="button" class="tn-detail-close" onclick="window.tnCloseDetail()" aria-label="Close destination details">&times;</button>
+                  <div class="tn-detail-top">
+                    <img id="tnDetailImg" src="" alt="" class="tn-detail-thumb">
+                    <div class="tn-detail-info">
+                      <h4 id="tnDetailTitle">City</h4>
+                      <span id="tnDetailDistrict" class="tn-detail-district">District</span>
+                      <p id="tnDetailDesc" class="tn-detail-desc"></p>
+                    </div>
+                  </div>
+                  <div class="tn-detail-routes-wrap">
+                    <span class="tn-detail-routes-label">Illustrative Connections:</span>
+                    <div id="tnDetailRoutes" class="tn-detail-routes"></div>
+                  </div>
+                  <div class="tn-detail-actions">
+                    <button type="button" class="btn-tn-action" onclick="window.tnSetAsPickup()">Set Pickup</button>
+                    <button type="button" class="btn-tn-action" onclick="window.tnSetAsDrop()">Set Drop</button>
+                    <button type="button" class="btn-tn-book" onclick="window.tnBookFromActive()">Book a Taxi &rarr;</button>
+                  </div>
+                </div>
               </div>
+
+              <!-- Quick City Thumbnail Strip (Great for Mobile Touch Selection) -->
+              <div class="tn-mobile-city-strip" id="tnMobileCityList" aria-label="Tamil Nadu Destinations"></div>
 
               <!-- Quick Route Selector Strip -->
               <div class="popular-route-strip">
-                <span class="strip-label">Frequently Booked:</span>
+                <span class="strip-label">Popular Routes (Sedan ₹15/km):</span>
                 <button type="button" class="route-pill-btn" onclick="setQuickRoute('Chennai', 'Pondicherry')">
-                  Chennai &rarr; Pondicherry (₹2,650)
+                  Chennai &rarr; Pondicherry (~150 km)
                 </button>
                 <button type="button" class="route-pill-btn" onclick="setQuickRoute('Chennai', 'Bangalore')">
-                  Chennai &rarr; Bangalore (₹5,650)
+                  Chennai &rarr; Bangalore (~350 km)
                 </button>
                 <button type="button" class="route-pill-btn" onclick="setQuickRoute('Coimbatore', 'Ooty')">
-                  Coimbatore &rarr; Ooty (₹1,750)
+                  Coimbatore &rarr; Ooty (~90 km)
                 </button>
               </div>
 
@@ -1014,9 +1001,11 @@
   <!-- Toast Notification Container -->
   <div id="toastContainer" class="toast-stack-container"></div>
 
-  <!-- Runtime Config, Shared Pricing & Main JavaScript -->
+  <!-- Runtime Config, Shared Pricing, Leaflet GIS & Scripts -->
   <script src="env-config.js"></script>
   <script src="shared/pricing.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="script.js"></script>
+  <script src="tn-route-map.js"></script>
 </body>
 </html>
