@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YazhGo Taxi — Admin Operations Dashboard</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root {
+      --bg: #F5EFEB;
+      --card: #FFFFFF;
+      --dark: #1B2019;
+      --gold: #C5A059;
+      --gold-light: #F9F3E7;
+      --border: #E5DACD;
+      --text: #1B2019;
+      --muted: #6C6D64;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .admin-header {
+      background: var(--dark);
+      color: #fff;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(197, 160, 89, 0.3);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+    }
+    .brand span { color: var(--gold); }
+    .header-actions { display: flex; align-items: center; gap: 12px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 18px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.86rem;
+      text-decoration: none;
+      min-height: 40px;
+    }
+    .btn-gold { background: var(--gold); color: var(--dark); }
+    .btn-outline { background: transparent; border: 1px solid rgba(255,255,255,0.28); color: #fff; }
+    .btn-dark { background: var(--dark); color: #fff; }
+    .btn-danger { background: #FEE2E2; color: #B91C1C; }
+    .container { max-width: 1280px; margin: 0 auto; padding: 28px 20px; }
+
+    /* Login Card */
+    .login-wrap {
+      max-width: 420px;
+      margin: 70px auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px 28px;
+      box-shadow: 0 18px 40px rgba(27,32,25,0.08);
+    }
+    .login-wrap h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.7rem;
+      margin-bottom: 6px;
+    }
+    .login-wrap p { color: var(--muted); font-size: 0.9rem; margin-bottom: 22px; }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: 0.82rem; font-weight: 700; margin-bottom: 6px; }
+    .form-group input, .filter-bar input, .filter-bar select, .status-select {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 15px;
+      background: #FCFAF7;
+      font-family: inherit;
+    }
+    .error-banner {
+      background: #FEF2F2;
+      color: #B91C1C;
+      border: 1px solid #FECACA;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    /* Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .stat-label { font-size: 0.78rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+    .stat-value { font-family: 'Playfair Display', serif; font-size: 1.7rem; font-weight: 700; margin-top: 4px; }
+
+    /* Filters */
+    .filter-bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr auto;
+      gap: 12px;
+      margin-bottom: 20px;
+      align-items: center;
+    }
+
+    /* Table */
+    .table-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; min-width: 900px; text-align: left; }
+    th {
+      background: var(--dark);
+      color: #fff;
+      padding: 13px 16px;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    td {
+      padding: 14px 16px;
+      border-bottom: 1px solid #EFEAE2;
+      font-size: 0.88rem;
+      vertical-align: middle;
+    }
+    tr:hover td { background: #FAF6F0; }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .badge-Pending { background: #FEF3C7; color: #92400E; }
+    .badge-Confirmed { background: #DCFCE7; color: #166534; }
+    .badge-Completed { background: #DBEAFE; color: #1E40AF; }
+    .badge-Cancelled { background: #FEE2E2; color: #991B1B; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(27,32,25,0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+    .modal-sheet {
+      background: #fff;
+      border-radius: var(--radius);
+      max-width: 560px;
+      width: 100%;
+      padding: 28px;
+      position: relative;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-close {
+      position: absolute;
+      right: 16px;
+      top: 14px;
+      background: #F4EDE4;
+      border: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+    .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+    .detail-item { background: #FAF6F0; padding: 10px 12px; border-radius: 10px; }
+    .detail-item small { display: block; color: var(--muted); font-size: 0.74rem; }
+    .detail-item strong { font-size: 0.9rem; }
+
+    @media (max-width: 960px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .filter-bar { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 600px) {
+      .stats-grid { grid-template-columns: 1fr; }
+      .filter-bar { grid-template-columns: 1fr; }
+      .detail-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="admin-header">
+    <div class="brand">
+      <i data-lucide="shield-check"></i>
+      Yazh<span>Go</span> Admin
+    </div>
+    <div class="header-actions">
+      <a href="/" class="btn btn-outline">Website</a>
+      <button id="logoutBtn" class="btn btn-gold" style="display:none;" onclick="adminLogout()">Logout</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Login View -->
+    <section id="loginView" class="login-wrap">
+      <h1>Admin Sign In</h1>
+      <p>Sign in with your administrator credentials to manage YazhGo Taxi bookings.</p>
+      <div id="loginError" class="error-banner"></div>
+      <form onsubmit="handleAdminLogin(event)">
+        <div class="form-group">
+          <label for="adminUsername">Username</label>
+          <input type="text" id="adminUsername" required autocomplete="username">
+        </div>
+        <div class="form-group">
+          <label for="adminPassword">Password</label>
+          <input type="password" id="adminPassword" required autocomplete="current-password">
+        </div>
+        <button type="submit" id="loginSubmitBtn" class="btn btn-dark" style="width:100%; justify-content:center;">
+          Sign In to Dashboard
+        </button>
+      </form>
+    </section>
+
+    <!-- Dashboard View -->
+    <section id="dashboardView" style="display:none;">
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-label">Total Bookings</div><div class="stat-value" id="statTotal">0</div></div>
+        <div class="stat-card"><div class="stat-label">Pending</div><div class="stat-value" id="statPending">0</div></div>
+        <div class="stat-card"><div class="stat-label">Confirmed</div><div class="stat-value" id="statConfirmed">0</div></div>
+        <div class="stat-card"><div class="stat-label">Completed</div><div class="stat-value" id="statCompleted">0</div></div>
+        <div class="stat-card"><div class="stat-label">Active Revenue</div><div class="stat-value" id="statRevenue">₹0</div></div>
+      </div>
+
+      <div class="filter-bar">
+        <input type="text" id="filterSearch" placeholder="Search booking ID, customer name, mobile, route..." oninput="debouncedLoadBookings()">
+        <input type="date" id="filterDate" onchange="loadBookings()">
+        <select id="filterVehicle" onchange="loadBookings()">
+          <option value="">All Vehicles</option>
+          <option value="sedan">Sedan</option>
+          <option value="suv">SUV</option>
+          <option value="crysta">Innova Crysta</option>
+        </select>
+        <select id="filterStatus" onchange="loadBookings()">
+          <option value="">All Statuses</option>
+          <option value="Pending">Pending</option>
+          <option value="Confirmed">Confirmed</option>
+          <option value="Completed">Completed</option>
+          <option value="Cancelled">Cancelled</option>
+        </select>
+        <button class="btn btn-dark" onclick="resetFilters()">Reset</button>
+      </div>
+
+      <div id="dashError" class="error-banner"></div>
+
+      <div class="table-card">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Booking ID</th>
+                <th>Customer</th>
+                <th>Route</th>
+                <th>Schedule</th>
+                <th>Vehicle &amp; Mode</th>
+                <th>Fare</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="bookingsTableBody">
+              <tr><td colspan="8" style="text-align:center; padding:32px;">Loading bookings...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Booking Detail Modal -->
+  <div id="detailModal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <button class="modal-close" onclick="closeDetailModal()">&times;</button>
+      <h2 style="font-family:'Playfair Display', serif;">Booking Details</h2>
+      <div id="detailContent" class="detail-grid"></div>
+    </div>
+  </div>
+
+  <script src="env-config.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

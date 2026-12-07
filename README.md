@@ -1,140 +1,101 @@
-# YazhGo — Taxi Booking Website with Automatic Telegram Notifications
+# YazhGo Taxi — Production Booking Platform
 
-When a customer books a ride on this website, the backend **automatically sends the full booking details straight to your Telegram** — no tap or action needed on your side. This uses the official, free **Telegram Bot API**.
+A full-stack taxi booking platform featuring a responsive luxury UI, shared central fare engine, PostgreSQL persistence (Supabase/Neon), secure Admin Operations Dashboard, Telegram Bot dispatch alerts, and WhatsApp booking handoff.
 
-## 1. Project Description
+---
 
-YazhGo is a taxi and travel service booking site. A customer fills in trip details, sees an instant fare estimate, and submits the booking. The Node.js/Express backend validates it, recalculates the fare itself, saves it, and sends you a Telegram message with all the details automatically.
+## 1. Official Tariff Structure
 
-## 2. Features
+| Category | Vehicle Models | One-Way Rate | Round-Trip Rate | Round-Trip Minimum |
+| :--- | :--- | :---: | :---: | :---: |
+| **Sedan** | Toyota Etios, Maruti Swift | ₹15 / km | ₹14 / km | 250 km (₹3,500 min) |
+| **SUV** | Toyota Innova, Mahindra Xylo, Mahindra Marazzo, Maruti Ertiga | ₹20 / km | ₹19 / km | 250 km (₹4,750 min) |
+| **Innova Crysta** | Toyota Innova Crysta | ₹24 / km | ₹23 / km | 250 km (₹5,750 min) |
 
-- Premium dark, gold-accented, fully responsive design
-- Instant fare estimate: `fare = distance × vehicle rate`
-- Vehicle options: Sedan (₹12/km), SUV (₹16/km), Premium (₹22/km)
-- Frontend + backend validation; backend always recalculates the fare itself
-- **Automatic Telegram notification to you** the moment a booking is made
-- Bookings also saved to `bookings.json` as a simple record
-- Clean, commented, beginner-friendly code
+- **One-way formula:** `Total Fare = Distance × One-way rate` (no 250 km minimum).
+- **Round-trip formula:** `Billable km = max(Actual Round-Trip Distance, 250)`, `Total Fare = Billable km × Round-trip rate`.
+- **Single source of truth:** [`shared/pricing.js`](shared/pricing.js) is shared by both the frontend (`script.js`) and backend (`server.js`). The backend always recalculates and verifies every booking fare independently.
 
-## 3. Folder Structure
+---
 
-```
-YazhGo-telegram/
-├── public/
-│   ├── index.html
-│   ├── style.css
-│   └── script.js
-├── server.js            # Express server, booking API, Telegram sender
-├── package.json
-├── bookings.json
-├── .env.example
-├── .gitignore
-└── README.md
-```
+## 2. Project Architecture
 
-## 4. Telegram Setup (one-time, free, ~5 minutes)
+- **Frontend (`public/`):** Static HTML/CSS/JS deployable to **Vercel** (or served directly by Express in local dev). Uses `scripts/build-frontend.js` to inject `VITE_API_BASE_URL` into `public/env-config.js` at build time.
+- **Backend (`server.js`, `db.js`, `auth.js`):** Node.js + Express API deployable to **Render**.
+- **Database (`schema.sql`):** Persistent **PostgreSQL** (Supabase / Neon / Render PostgreSQL).
 
-1. **Create your bot:** open Telegram and search for **@BotFather** (the official bot for creating bots). Start a chat and send `/newbot`.
-2. Follow the prompts — give your bot a display name (e.g. "YazhGo Alerts") and a username ending in `bot` (e.g. `YazhGoAlertsBot`).
-3. BotFather replies with a **token** that looks like `123456789:ABCdefGhIJKlmNoPQRsTUVwxyZ` — this is your `TELEGRAM_BOT_TOKEN`.
-4. **Start a chat with your own bot:** search for the bot's username you just created and send it any message (e.g. "hi"). This step is required — Telegram won't let a bot message you until you've messaged it first.
-5. **Get your chat ID:** open this URL in a browser, replacing `<TOKEN>` with your real token:
-   ```
-   https://api.telegram.org/bot<TOKEN>/getUpdates
-   ```
-   You'll see JSON containing `"chat":{"id":123456789, ...}` — that number is your `TELEGRAM_CHAT_ID`.
-   (If you see an empty `"result":[]`, make sure you sent the bot a message first, then refresh.)
-6. Copy `.env.example` to `.env` and fill in:
-   ```
-   TELEGRAM_BOT_TOKEN=<the token from step 3>
-   TELEGRAM_CHAT_ID=<the chat ID from step 5>
-   ```
+---
 
-That's it — no approval process, no waiting, and the token never expires (unless you regenerate it via BotFather).
+## 3. Database Setup (Supabase / Neon / PostgreSQL)
 
-> **Using a group instead:** create a Telegram group, add your bot to it, send a message in the group, then use the same `getUpdates` URL to find the group's chat ID (it will be a negative number). Use that as `TELEGRAM_CHAT_ID` instead.
+1. Create a free PostgreSQL database on [Supabase](https://supabase.com) or [Neon](https://neon.tech).
+2. Copy the PostgreSQL connection string (`DATABASE_URL`).
+3. Run [`schema.sql`](schema.sql) in the SQL Editor (the backend also runs `CREATE TABLE IF NOT EXISTS` automatically on startup).
 
-## 5. Installation
+---
 
-```
+## 4. Local Development Setup
+
+```bash
 npm install
 cp .env.example .env
 ```
-Then fill in `.env` as described above.
 
-## 6. Run It
-
-```
-npm start
-```
-Visit `http://localhost:3000`. Submit a test booking — you should get a Telegram message within a second or two.
-
-If the Telegram credentials aren't filled in yet, bookings still work and save normally — the server just logs a warning instead of sending a message, so nothing breaks while you're setting things up.
-
-## 7. Hosting It Live: Backend on Render + Frontend on GitHub Pages
-
-This project supports splitting the two pieces across two free hosts — the backend (Express + Telegram sending) on Render, and the static frontend (`public/` folder) on GitHub Pages. They talk to each other over the internet, so they don't need to live in the same place.
-
-### Step A — Deploy the backend to Render
-
-1. Push this whole project to a GitHub repo (`git init`, `git add .`, `git commit -m "Initial commit"`, then create a repo on GitHub and `git push`).
-2. Go to https://render.com, sign up/log in, click **New → Web Service**, and connect that GitHub repo.
-3. Set:
-   - **Build command:** `npm install`
-   - **Start command:** `npm start`
-4. Under Render's **Environment** tab, add the same variables from your `.env`: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` — and set `ALLOWED_ORIGIN` to your GitHub Pages URL (you'll get this in Step B; you can come back and add it after).
-5. Click **Deploy**. Once it's live, Render gives you a URL like `https://yazhgo-backend.onrender.com` — copy it.
-
-> Render's free tier "sleeps" after inactivity and takes ~30-60 seconds to wake up on the next request — normal for free hosting, not a bug.
-
-### Step B — Deploy the frontend to GitHub Pages
-
-1. In `public/script.js`, find this line near the top:
-   ```js
-   const API_BASE_URL = 'https://YOUR-RENDER-APP-NAME.onrender.com';
+1. Generate a secure admin password hash:
+   ```bash
+   npm run hash-password -- "YourStrongPassword123!"
    ```
-   Replace it with the real Render URL you copied in Step A (no trailing slash).
-2. Commit and push that change.
-3. In your GitHub repo, go to **Settings → Pages**.
-4. Under "Build and deployment," set **Source** to "Deploy from a branch," pick your branch, and set the folder to `/public` (or move the contents of `public/` to the repo root if GitHub Pages' folder options don't include `/public` in your account).
-5. Save — GitHub gives you a live URL like `https://yourusername.github.io/yourrepo/`.
-6. Go back to Render's **Environment** tab and set `ALLOWED_ORIGIN` to that exact GitHub Pages URL (e.g. `https://yourusername.github.io`), so the backend accepts requests from it. Redeploy the backend for the change to take effect.
+2. Fill in `.env` with `DATABASE_URL`, `ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH`, `ADMIN_SESSION_SECRET`, `TELEGRAM_BOT_TOKEN`, and `TELEGRAM_CHAT_ID`.
+3. Run tests and start the server:
+   ```bash
+   npm test
+   npm start
+   ```
+4. Open `http://localhost:3000` (main site) and `http://localhost:3000/admin` (Admin Dashboard).
 
-Now customers visit the GitHub Pages link, the booking form calls your Render backend, and you get the Telegram message automatically — all for free.
+---
 
-### Alternative — everything on Render (simpler, one URL)
+## 5. Deploying Backend to Render
 
-If you'd rather not split it, just deploy this whole project (frontend + backend together) to Render as-is — Express already serves the `public/` folder itself, so `API_BASE_URL` can stay `''` (empty string) and everything works from one URL. This skips Step B and the CORS setup entirely.
+1. Push this repository to GitHub.
+2. In Render, create a **New Web Service** connected to the repo:
+   - **Build Command:** `npm install`
+   - **Start Command:** `npm start`
+3. Add Environment Variables in Render:
+   - `NODE_ENV=production`
+   - `DATABASE_URL=<your-supabase-or-neon-url>`
+   - `DATABASE_SSL=true`
+   - `ALLOWED_ORIGIN=https://your-vercel-domain.vercel.app`
+   - `ADMIN_USERNAME=admin`
+   - `ADMIN_PASSWORD_HASH=<output-from-npm-run-hash-password>`
+   - `ADMIN_SESSION_SECRET=<64-char-random-string>`
+   - `TELEGRAM_BOT_TOKEN=<your-bot-token>`
+   - `TELEGRAM_CHAT_ID=<your-chat-id>`
+   - `GOOGLE_MAPS_API_KEY=<optional>`
+4. Verify `GET https://your-backend.onrender.com/api/health` returns `{"status":"ok","database":"connected"}`.
 
-## 8. API Endpoints
+---
 
-| Method | Endpoint         | Description                                  |
-|--------|------------------|-----------------------------------------------|
-| GET    | `/api/health`    | Server status check                           |
-| POST   | `/api/bookings`  | Creates a booking, saves it, and sends you a Telegram message |
-| GET    | `/api/bookings`  | Returns all stored bookings                   |
+## 6. Deploying Frontend to Vercel
 
-## 9. How Booking Data Is Stored
+1. Import the GitHub repository in [Vercel](https://vercel.com).
+2. Vercel automatically reads [`vercel.json`](vercel.json) (`buildCommand: npm run build:frontend`, `outputDirectory: public`).
+3. Add Environment Variables in Vercel Project Settings:
+   - `VITE_API_BASE_URL=https://your-backend.onrender.com`
+   - `VITE_WHATSAPP_NUMBER=919489038346`
+4. Deploy! Copy your Vercel URL and add it to `ALLOWED_ORIGIN` in Render.
 
-Every booking is saved to `bookings.json` (id, name, phone, pickup, drop, vehicle, rate, distance, fare, timestamp) **and** sent to your Telegram automatically. If you later want a real database instead of a JSON file, swap `readBookings`/`writeBookings` in `server.js` for calls to MongoDB, PostgreSQL, etc. — the rest of the code doesn't need to change.
+---
 
-## 10. Customizing
+## 7. API Endpoints
 
-- **Notification recipient:** change `TELEGRAM_CHAT_ID` in `.env` — nothing else needs editing.
-- **Notification content/format:** edit the `text` template inside `sendTelegramNotification()` in `server.js` (it uses Telegram's Markdown formatting — `*bold*`).
-- **Customer-facing phone/WhatsApp buttons** (header, footer, CTA, floating buttons) are unrelated to this notification system and still work as before — search `public/index.html` for `tel:+919489038346` and `wa.me/919489038346` if you want to change that number.
-- **Vehicle rates:** update the `VEHICLE_RATES` object in `server.js` (and the matching `<option>` values in `index.html`).
-
-## 11. Troubleshooting
-
-- **"[Telegram] Skipped" in the server log:** `TELEGRAM_BOT_TOKEN` or `TELEGRAM_CHAT_ID` is missing — double check `.env` was created (not just `.env.example`) and the server was restarted after editing it.
-- **"[Telegram] API error" in the log, `"description":"Forbidden: bot was blocked by the user"`:** you haven't started a chat with your bot yet — send it any message first (step 4 above).
-- **`getUpdates` returns an empty `result`:** you need to message the bot before its chat ID appears — send it a message, then reload the `getUpdates` URL.
-- **Booking succeeds but no Telegram message arrives:** check the server terminal for `[Telegram]` log lines — they'll say exactly what happened.
-
-## 12. Future Improvements
-
-- Replace `bookings.json` with a real database
-- Add an admin dashboard to view bookings
-- Add Telegram inline buttons (e.g. "Accept" / "Decline") to act on bookings directly from the chat
-- Add a fallback notification channel (e.g. email) if Telegram fails
+| Method | Endpoint | Access | Description |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/health` | Public | Database & Telegram configuration health check |
+| `GET` | `/api/pricing` | Public | Official vehicle rates & round-trip minimum |
+| `POST` | `/api/distance` | Public | Optional Google Maps distance lookup |
+| `POST` | `/api/bookings` | Public (Rate-limited) | Validates, calculates fare, saves to PostgreSQL, alerts Telegram |
+| `POST` | `/api/admin/login` | Public (Rate-limited) | Verifies admin credentials & issues HMAC token |
+| `GET` | `/api/admin/bookings` | Admin Bearer Token | Search/filter bookings & view KPI stats |
+| `PATCH` | `/api/admin/bookings/:id` | Admin Bearer Token | Update booking status (`Pending`/`Confirmed`/`Completed`/`Cancelled`) |
+| `DELETE` | `/api/admin/bookings/:id` | Admin Bearer Token | Delete a booking record |

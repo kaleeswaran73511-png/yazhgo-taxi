@@ -3,9 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>YazhGo Taxi — Book Your Taxi Anytime, Anywhere | Outstation & Drop Taxi</title>
-  <meta name="description" content="Book instant one-way drops and round-trip outstation cabs with YazhGo Taxi. Premium Sedans, SUVs, Luxury Crysta & Tempo Traveller with guaranteed on-time pickup.">
+  <title>YazhGo Taxi — Book Your Taxi Anytime, Anywhere | Outstation &amp; Drop Taxi</title>
+  <meta name="description" content="Book instant one-way drops and round-trip outstation cabs with YazhGo Taxi. Sedans (₹15/km), SUVs (₹20/km), and Innova Crysta (₹24/km) with transparent per-km billing.">
   <meta name="keywords" content="taxi booking, outstation taxi, one way drop taxi, chennai cab, pondicherry taxi, bangalore drop taxi, innova crysta taxi, yazhgo taxi">
+  <meta name="theme-color" content="#1B2019">
+  <meta property="og:title" content="YazhGo Taxi — Outstation &amp; One-Way Drop Taxi">
+  <meta property="og:description" content="Safe, comfortable, and transparent per-km taxi service across Tamil Nadu &amp; South India. Sedan, SUV, and Innova Crysta.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="images/hero-car.jpg">
 
   <!-- Google Fonts: Editorial Luxury Serif + Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -242,50 +247,64 @@
                     <option value="2">2 Persons</option>
                     <option value="3">3 Persons</option>
                     <option value="4" selected>4 Persons (Sedan)</option>
-                    <option value="6">6 - 7 Persons (SUV)</option>
-                    <option value="7">7 Persons (Innova Crysta)</option>
-                    <option value="12">8 - 12 Persons (Tempo)</option>
+                    <option value="5">5 Persons (SUV)</option>
+                    <option value="6">6 Persons (SUV)</option>
+                    <option value="7">7 Persons (SUV / Innova Crysta)</option>
                   </select>
                 </div>
                 <div class="form-group">
-                  <label for="vehicleSelect"><i data-lucide="car"></i> Vehicle Type</label>
+                  <label for="vehicleSelect"><i data-lucide="car"></i> Vehicle Category &amp; Model</label>
                   <select id="vehicleSelect" onchange="onVehicleSelectChange()">
-                    <option value="sedan" selected>Sedan (Dzire, Etios) — ₹15/km</option>
-                    <option value="suv">SUV (Ertiga, Innova) — ₹20/km</option>
-                    <option value="crysta">Luxury Innova Crysta — ₹24/km</option>
-                    <option value="tempo">Tempo Traveller — ₹28/km</option>
+                    <option value="sedan" selected>Sedan (Etios, Swift) — ₹15/km | ₹14/km RT</option>
+                    <option value="suv">SUV (Innova, Xylo, Marazzo, Ertiga) — ₹20/km | ₹19/km RT</option>
+                    <option value="crysta">Innova Crysta (Toyota Innova Crysta) — ₹24/km | ₹23/km RT</option>
                   </select>
                 </div>
+              </div>
+
+              <!-- Estimated Distance (km) -->
+              <div class="form-group">
+                <label for="distanceInput"><i data-lucide="route"></i> Estimated Trip Distance (km)</label>
+                <div class="distance-input-row">
+                  <input type="number" id="distanceInput" min="1" max="10000" step="1" value="150" required oninput="calculateFareEstimate()" placeholder="Enter trip distance in km">
+                  <button type="button" class="btn-calc-route" id="calcRouteBtn" onclick="calculateRouteDistance()">
+                    <i data-lucide="compass"></i> Check Route
+                  </button>
+                </div>
+                <small class="field-helper-text" id="distanceHelperText">Enter your one-way or total round-trip km. Round trips have a 250 km minimum.</small>
               </div>
 
               <!-- Customer Contact Details -->
               <div class="form-row-2">
                 <div class="form-group">
                   <label for="custName"><i data-lucide="user"></i> Your Name</label>
-                  <input type="text" id="custName" placeholder="Full name" required>
+                  <input type="text" id="custName" placeholder="Full name" minlength="2" maxlength="100" required>
                 </div>
                 <div class="form-group">
-                  <label for="custPhone"><i data-lucide="phone"></i> Mobile Phone</label>
-                  <input type="tel" id="custPhone" placeholder="10-digit number" pattern="[0-9]{10}" required>
+                  <label for="custPhone"><i data-lucide="phone"></i> Mobile Number (India)</label>
+                  <input type="tel" id="custPhone" placeholder="10-digit mobile (starts 6-9)" pattern="[6-9][0-9]{9}" maxlength="10" required>
                 </div>
               </div>
 
               <!-- Estimated Fare Preview Banner -->
               <div class="fare-estimate-badge">
                 <div class="fare-estimate-left">
-                  <span class="fare-type-title" id="fareTypeTitle">Sedan Prime &bull; One-Way Drop</span>
-                  <span class="fare-rate-calc" id="fareRateCalc">₹15/km + ₹400 Batta &bull; Tolls at actuals</span>
+                  <span class="fare-type-title" id="fareTypeTitle">Sedan &bull; One-Way Drop</span>
+                  <span class="fare-rate-calc" id="fareRateCalc">150 km &times; ₹15/km</span>
                 </div>
-                <div class="fare-estimate-right" id="fareDisplayPrice">₹15 / km</div>
+                <div class="fare-estimate-right" id="fareDisplayPrice">₹2,250</div>
               </div>
+
+              <!-- Honest Error Message Container -->
+              <div class="booking-error-banner" id="bookingErrorBanner" role="alert" style="display: none;"></div>
 
               <!-- Submit Buttons -->
               <div class="form-submit-row">
                 <button type="submit" class="btn btn-dark-pill btn-block" id="bookingSubmitBtn">
-                  <span>Find Taxi</span> <i data-lucide="arrow-right"></i>
+                  <span>Confirm Booking</span> <i data-lucide="arrow-right"></i>
                 </button>
                 <button type="button" class="btn btn-whatsapp-pill btn-block" onclick="bookViaWhatsAppInstant()">
-                  <i data-lucide="message-circle"></i> <span>Instant WhatsApp Booking</span>
+                  <i data-lucide="message-circle"></i> <span>Book via WhatsApp</span>
                 </button>
               </div>
 
@@ -398,26 +417,26 @@
           </div>
         </div>
 
-        <!-- 4-Card Fleet Grid -->
-        <div class="fleet-grid-4">
+        <!-- 3-Card Official Fleet Grid -->
+        <div class="fleet-grid-4 fleet-grid-3">
           
           <!-- Card 1: Sedan -->
           <div class="fleet-item-card">
             <div class="fleet-card-img-wrap">
-              <img src="images/swift.png" alt="Sedan Taxi Dzire Etios" class="fleet-car-img" loading="lazy">
+              <img src="images/swift.png" alt="Sedan — Toyota Etios, Maruti Swift" class="fleet-car-img" loading="lazy">
             </div>
             <div class="fleet-card-body">
               <h3 class="fleet-car-name">Sedan</h3>
-              <p class="fleet-car-desc">Comfort for Everyday Travel</p>
+              <p class="fleet-car-desc">Toyota Etios &bull; Maruti Swift</p>
               <div class="fleet-card-price">
-                From <strong>₹15/km</strong>
+                One-Way <strong>₹15/km</strong>
               </div>
               <div class="fleet-card-extra">
-                <div class="extra-batta">Batta: ₹400</div>
-                <div class="extra-terms">Toll, Permit, Waiting &amp; Parking Extra</div>
+                <div class="extra-batta">Round Trip: ₹14/km</div>
+                <div class="extra-terms">Round-trip min. coverage: 250 km (₹3,500)</div>
               </div>
               <button class="btn btn-dark-pill btn-block" onclick="selectFleetAndScroll('sedan')">
-                Book Now &rarr;
+                Book Sedan &rarr;
               </button>
             </div>
           </div>
@@ -425,63 +444,42 @@
           <!-- Card 2: SUV -->
           <div class="fleet-item-card">
             <div class="fleet-card-img-wrap">
-              <img src="images/ertiga.png" alt="SUV Taxi Innova Ertiga" class="fleet-car-img" loading="lazy">
+              <img src="images/ertiga.png" alt="SUV — Toyota Innova, Xylo, Marazzo, Ertiga" class="fleet-car-img" loading="lazy">
             </div>
             <div class="fleet-card-body">
               <h3 class="fleet-car-name">SUV</h3>
-              <p class="fleet-car-desc">More Space, More Comfort</p>
+              <p class="fleet-car-desc">Innova &bull; Xylo &bull; Marazzo &bull; Ertiga</p>
               <div class="fleet-card-price">
-                From <strong>₹20/km</strong>
+                One-Way <strong>₹20/km</strong>
               </div>
               <div class="fleet-card-extra">
-                <div class="extra-batta">Batta: ₹400</div>
-                <div class="extra-terms">Toll, Permit, Waiting &amp; Parking Extra</div>
+                <div class="extra-batta">Round Trip: ₹19/km</div>
+                <div class="extra-terms">Round-trip min. coverage: 250 km (₹4,750)</div>
               </div>
               <button class="btn btn-dark-pill btn-block" onclick="selectFleetAndScroll('suv')">
-                Book Now &rarr;
+                Book SUV &rarr;
               </button>
             </div>
           </div>
 
-          <!-- Card 3: Luxury -->
+          <!-- Card 3: Innova Crysta -->
           <div class="fleet-item-card featured-luxury">
             <div class="fleet-badge-pill">VIP Executive</div>
             <div class="fleet-card-img-wrap">
-              <img src="images/crysta.webp" alt="Luxury Innova Crysta Taxi" class="fleet-car-img" loading="lazy">
+              <img src="images/crysta.webp" alt="Toyota Innova Crysta" class="fleet-car-img" loading="lazy">
             </div>
             <div class="fleet-card-body">
-              <h3 class="fleet-car-name">Luxury</h3>
-              <p class="fleet-car-desc">Travel in Style</p>
+              <h3 class="fleet-car-name">Innova Crysta</h3>
+              <p class="fleet-car-desc">Toyota Innova Crysta</p>
               <div class="fleet-card-price">
-                From <strong>₹24/km</strong>
+                One-Way <strong>₹24/km</strong>
               </div>
               <div class="fleet-card-extra">
-                <div class="extra-batta">Batta: ₹400</div>
-                <div class="extra-terms">Toll, Permit, Waiting &amp; Parking Extra</div>
+                <div class="extra-batta">Round Trip: ₹23/km</div>
+                <div class="extra-terms">Round-trip min. coverage: 250 km (₹5,750)</div>
               </div>
               <button class="btn btn-dark-pill btn-block" onclick="selectFleetAndScroll('crysta')">
-                Book Now &rarr;
-              </button>
-            </div>
-          </div>
-
-          <!-- Card 4: Tempo -->
-          <div class="fleet-item-card">
-            <div class="fleet-card-img-wrap">
-              <img src="images/tempo.jpg" alt="Tempo Traveller Van Taxi" class="fleet-car-img" loading="lazy">
-            </div>
-            <div class="fleet-card-body">
-              <h3 class="fleet-car-name">Tempo</h3>
-              <p class="fleet-car-desc">Group Travel Made Easy</p>
-              <div class="fleet-card-price">
-                From <strong>₹28/km</strong>
-              </div>
-              <div class="fleet-card-extra">
-                <div class="extra-batta">Batta: ₹600</div>
-                <div class="extra-terms">Toll, Permit, Waiting &amp; Parking Extra</div>
-              </div>
-              <button class="btn btn-dark-pill btn-block" onclick="selectFleetAndScroll('tempo')">
-                Book Now &rarr;
+                Book Crysta &rarr;
               </button>
             </div>
           </div>
@@ -841,7 +839,7 @@
                 </div>
 
                 <button type="submit" class="btn btn-dark-pill btn-block" id="contactSubmitBtn">
-                  <span>Send Message</span> <i data-lucide="arrow-right"></i>
+                  <i data-lucide="message-circle"></i> <span>Send via WhatsApp</span> <i data-lucide="arrow-right"></i>
                 </button>
               </form>
             </div>
@@ -889,6 +887,7 @@
             <li><a href="#outstation">Outstation Trips</a></li>
             <li><a href="#about">About Us</a></li>
             <li><a href="#contact">Contact Us</a></li>
+            <li><a href="admin.html">Admin Dashboard</a></li>
           </ul>
         </div>
 
@@ -899,7 +898,7 @@
             <li><a href="#book" onclick="setQuickRoute('Chennai', 'Pondicherry')">Chennai &rarr; Pondicherry</a></li>
             <li><a href="#book" onclick="setQuickRoute('Chennai', 'Bangalore')">Chennai &rarr; Bangalore</a></li>
             <li><a href="#book" onclick="setQuickRoute('Coimbatore', 'Ooty')">Coimbatore &rarr; Ooty</a></li>
-            <li><a href="#book" onclick="setQuickRoute('Madurai', 'Rameshwaram')">Madurai &rarr; Rameshwaram</a></li>
+            <li><a href="#book" onclick="setQuickRoute('Madurai', 'Rameswaram')">Madurai &rarr; Rameswaram</a></li>
             <li><a href="#book" onclick="setQuickRoute('Chennai', 'Vellore')">Chennai &rarr; Vellore</a></li>
           </ul>
         </div>
@@ -931,7 +930,7 @@
 
   <!-- Floating Mobile Quick Action Buttons -->
   <div class="mobile-floating-bar">
-    <a href="https://wa.me/919489038346?text=Hi%20YazhGo%20Taxi,%20I%20want%20to%20book%20a%20cab" target="_blank" class="float-btn float-wa" aria-label="Book on WhatsApp">
+    <a href="https://wa.me/919489038346?text=Hi%20YazhGo%20Taxi,%20I%20want%20to%20book%20a%20cab" target="_blank" rel="noopener" class="float-btn float-wa" aria-label="Book on WhatsApp">
       <i data-lucide="message-circle"></i>
       <span>WhatsApp</span>
     </a>
@@ -954,41 +953,41 @@
         <i data-lucide="check-circle-2"></i>
       </div>
 
-      <h3 class="modal-heading">Ride Booking Received!</h3>
-      <p class="modal-description">
-        Thank you, <strong id="modalCustomerName">Customer</strong>! Your journey has been reserved and dispatched to our fleet operations desk.
+      <h3 class="modal-heading">Booking Confirmed!</h3>
+      <p class="modal-description" id="modalStatusDescription">
+        Thank you, <strong id="modalCustomerName">Customer</strong>! Your booking has been saved in our system.
       </p>
 
       <div class="modal-ticket-receipt">
         <div class="ticket-row">
           <span>Booking ID:</span>
-          <strong id="modalTicketId">YZG-78210</strong>
+          <strong id="modalTicketId">YZG-0000</strong>
         </div>
         <div class="ticket-row">
           <span>Route:</span>
-          <strong id="modalTicketRoute">Chennai &rarr; Pondicherry</strong>
+          <strong id="modalTicketRoute">-</strong>
         </div>
         <div class="ticket-row">
           <span>Date &amp; Time:</span>
-          <strong id="modalTicketDateTime">Today &bull; 10:30 AM</strong>
+          <strong id="modalTicketDateTime">-</strong>
         </div>
         <div class="ticket-row">
           <span>Vehicle:</span>
-          <strong id="modalTicketVehicle">Sedan Prime (4 Seater)</strong>
+          <strong id="modalTicketVehicle">-</strong>
         </div>
         <div class="ticket-row">
-          <span>Mode:</span>
-          <strong id="modalTicketMode">One-Way Drop</strong>
+          <span>Mode &amp; Distance:</span>
+          <strong id="modalTicketMode">-</strong>
         </div>
         <div class="ticket-row highlight-fare-row">
-          <span>Tariff Estimate:</span>
-          <strong id="modalTicketFare">₹15 / km (Actuals)</strong>
+          <span>Total Fare:</span>
+          <strong id="modalTicketFare">-</strong>
         </div>
       </div>
 
       <div class="modal-actions-col">
-        <a id="modalWhatsAppDispatchLink" href="#" target="_blank" class="btn btn-whatsapp-pill btn-block">
-          <i data-lucide="message-circle"></i> Send to WhatsApp for Instant Driver Allocation
+        <a id="modalWhatsAppDispatchLink" href="#" target="_blank" rel="noopener" class="btn btn-whatsapp-pill btn-block">
+          <i data-lucide="message-circle"></i> Open WhatsApp for Driver Details
         </a>
         <button class="btn btn-dark-pill btn-block" onclick="window.print()">
           <i data-lucide="printer"></i> Print / Save Receipt
@@ -1015,7 +1014,9 @@
   <!-- Toast Notification Container -->
   <div id="toastContainer" class="toast-stack-container"></div>
 
-  <!-- Main JavaScript File -->
+  <!-- Runtime Config, Shared Pricing & Main JavaScript -->
+  <script src="env-config.js"></script>
+  <script src="shared/pricing.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
