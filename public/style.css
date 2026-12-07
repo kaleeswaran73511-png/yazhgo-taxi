@@ -1881,7 +1881,27 @@ button {
   }
 
   .fleet-grid-4 {
-    grid-template-columns: 1fr;
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    gap: 14px;
+    padding: 16px 4px 18px;
+    margin: 0 -4px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .fleet-grid-4::-webkit-scrollbar {
+    display: none;
+  }
+
+  .fleet-item-card {
+    flex: 0 0 76%;
+    scroll-snap-align: start;
+  }
+
+  .fleet-item-card:hover {
+    transform: none;
   }
 
   .mobile-swipe-hint {
@@ -1960,6 +1980,10 @@ button {
 }
 
 @media (max-width: 480px) {
+  .fleet-item-card {
+    flex: 0 0 82%;
+  }
+
   .destination-card {
     flex: 0 0 78%;
   }
