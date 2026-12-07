@@ -1252,20 +1252,48 @@ button {
   border-color: var(--color-dark-bg);
 }
 
+.tn-pan-toggle-btn {
+  background: rgba(23, 28, 22, 0.92);
+  color: #EAE2D5;
+  border: 1px solid rgba(197, 160, 89, 0.6);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+.tn-pan-toggle-btn.active {
+  background: var(--color-gold-btn);
+  color: var(--color-dark-bg);
+}
+
 @media (max-width: 768px) {
+  .route-map-panel {
+    padding: 18px 14px;
+  }
+
   .tn-leaflet-map {
-    height: 390px;
+    height: 360px;
   }
 
   .tn-thumb-marker {
-    width: 28px;
-    height: 28px;
+    width: 26px;
+    height: 26px;
   }
 
   .tn-thumb-frame {
     width: 26px;
     height: 26px;
     border-radius: 8px;
+  }
+
+  .tn-map-legend {
+    gap: 10px;
+    font-size: 0.7rem;
+    padding: 8px 10px;
   }
 
   /* Hide text labels at state-wide mobile zoom to prevent overlap; show when zoomed in */
@@ -1286,7 +1314,9 @@ button {
 
   .btn-tn-action,
   .btn-tn-book {
-    min-height: 40px;
+    min-height: 44px;
+    flex: 1;
+    justify-content: center;
   }
 }
 

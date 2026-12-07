@@ -245,6 +245,8 @@
         maxZoom: 12,
         zoomControl: true,
         scrollWheelZoom: false,
+        dragging: !isMobile,
+        tap: true,
         attributionControl: true
       });
 
@@ -263,10 +265,10 @@
       const districtLayer = L.geoJSON(geoData, {
         style: {
           color: '#C5A059',
-          weight: 1.15,
+          weight: isMobile ? 0.95 : 1.15,
           opacity: 0.65,
           fillColor: '#1E251C',
-          fillOpacity: 0.72
+          fillOpacity: 0.74
         },
         onEachFeature: (feature, layer) => {
           const dtName = feature?.properties?.dtname || 'Tamil Nadu District';
@@ -284,7 +286,38 @@
         }
       }).addTo(tnMap);
 
-      tnMap.fitBounds(districtLayer.getBounds(), { padding: [14, 14] });
+      const fitTamilNadu = () => {
+        if (!tnMap) return;
+        const pad = window.innerWidth <= 768 ? [8, 8] : [14, 14];
+        tnMap.fitBounds(districtLayer.getBounds(), { padding: pad });
+      };
+      fitTamilNadu();
+
+      // Add a compact Pan Lock/Unlock toggle button on mobile so page scrolling stays effortless
+      if (isMobile) {
+        const PanControl = L.Control.extend({
+          options: { position: 'topright' },
+          onAdd: function () {
+            const btn = L.DomUtil.create('button', 'tn-pan-toggle-btn');
+            btn.type = 'button';
+            btn.textContent = 'Pan Map: Off';
+            L.DomEvent.disableClickPropagation(btn);
+            btn.onclick = () => {
+              if (tnMap.dragging.enabled()) {
+                tnMap.dragging.disable();
+                btn.textContent = 'Pan Map: Off';
+                btn.classList.remove('active');
+              } else {
+                tnMap.dragging.enable();
+                btn.textContent = 'Pan Map: On';
+                btn.classList.add('active');
+              }
+            };
+            return btn;
+          }
+        });
+        tnMap.addControl(new PanControl());
+      }
 
       // Draw illustrative intercity route connections
       drawRouteConnections();
@@ -296,9 +329,18 @@
       tnMap.on('zoomend', updateZoomLabelClass);
       updateZoomLabelClass();
 
-      // Ensure proper sizing if container resized
+      window.addEventListener('resize', () => {
+        if (tnMap) {
+          tnMap.invalidateSize();
+          fitTamilNadu();
+        }
+      });
+
       setTimeout(() => {
-        if (tnMap) tnMap.invalidateSize();
+        if (tnMap) {
+          tnMap.invalidateSize();
+          fitTamilNadu();
+        }
       }, 250);
     } catch (err) {
       console.error('[TN Map] Initialization failed:', err);
@@ -339,6 +381,10 @@
   }
 
   function addDestinationMarkers() {
+    const isMobile = window.innerWidth <= 768;
+    const size = isMobile ? 26 : 36;
+    const half = Math.round(size / 2);
+
     TN_DESTINATIONS.forEach((dest) => {
       const iconHtml = `
         <div class="tn-thumb-marker dir-${dest.labelDir}" data-city="${dest.id}">
@@ -353,8 +399,8 @@
       const icon = L.divIcon({
         className: 'tn-leaflet-div-icon',
         html: iconHtml,
-        iconSize: [38, 38],
-        iconAnchor: [19, 19]
+        iconSize: [size, size],
+        iconAnchor: [half, half]
       });
 
       const marker = L.marker([dest.lat, dest.lng], { icon, title: dest.name }).addTo(tnMap);
