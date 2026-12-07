@@ -227,26 +227,81 @@ function setQuickRoute(pickup, drop) {
   showToast(`Selected Route: ${pickup} → ${drop} (${appState.estimatedDistance} km)`, 'success');
 }
 
-// GPS Detection Helper
+// GPS Detection Helper (Reverse Geocoded to Area & City Name)
 function detectGPSLocation() {
   if (!navigator.geolocation) {
     showToast('Geolocation is not supported by your browser', 'error');
     return;
   }
 
-  showToast('Detecting your GPS location...', 'info');
+  const detectBtn = document.querySelector('.btn-detect-loc');
+  if (detectBtn) {
+    detectBtn.disabled = true;
+    detectBtn.innerHTML = `<i data-lucide="loader-2"></i> Detecting...`;
+    initLucide();
+  }
+
+  const resetDetectBtn = () => {
+    if (detectBtn) {
+      detectBtn.disabled = false;
+      detectBtn.innerHTML = `<i data-lucide="crosshair"></i> Detect`;
+      initLucide();
+    }
+  };
+
+  showToast('Detecting your area name...', 'info');
   navigator.geolocation.getCurrentPosition(
-    (pos) => {
-      const lat = pos.coords.latitude.toFixed(4);
-      const lng = pos.coords.longitude.toFixed(4);
-      setPickup(`My Location (${lat}, ${lng})`);
-      showToast('GPS coordinates identified!', 'success');
+    async (pos) => {
+      const lat = pos.coords.latitude;
+      const lng = pos.coords.longitude;
+      let areaName = '';
+
+      try {
+        const res = await fetch(
+          `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lng}&localityLanguage=en`
+        );
+        if (res.ok) {
+          const data = await res.json();
+          const parts = [data.locality, data.city].filter(Boolean);
+          const uniqueParts = [...new Set(parts)];
+          areaName = uniqueParts.join(', ');
+        }
+      } catch (e) {
+        console.warn('Primary reverse geocode failed:', e.message);
+      }
+
+      if (!areaName) {
+        try {
+          const nomRes = await fetch(
+            `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&addressdetails=1`
+          );
+          if (nomRes.ok) {
+            const nomData = await nomRes.json();
+            const addr = nomData.address || {};
+            const area = addr.suburb || addr.neighbourhood || addr.village || addr.town || addr.road || '';
+            const city = addr.city || addr.state_district || addr.county || '';
+            const uniqueParts = [...new Set([area, city].filter(Boolean))];
+            areaName = uniqueParts.join(', ');
+          }
+        } catch (e) {
+          console.warn('Fallback reverse geocode failed:', e.message);
+        }
+      }
+
+      resetDetectBtn();
+
+      if (areaName) {
+        setPickup(areaName);
+        showToast(`Pickup detected: ${areaName}`, 'success');
+      } else {
+        showToast('Could not identify area name. Please type your pickup location.', 'error');
+      }
     },
     () => {
-      setPickup('Chennai Central (Detected Area)');
-      showToast('Set to primary regional hub: Chennai Central', 'info');
+      resetDetectBtn();
+      showToast('Location permission denied or unavailable. Please type your pickup area.', 'error');
     },
-    { timeout: 7000 }
+    { enableHighAccuracy: true, timeout: 8000 }
   );
 }
 
