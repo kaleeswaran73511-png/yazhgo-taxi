@@ -1,7 +1,7 @@
 {
   "name": "yazhgo-taxi",
-  "version": "2.0.0",
-  "description": "YazhGo Taxi — Production taxi booking platform with PostgreSQL persistence, Admin Dashboard, and Telegram notifications",
+  "version": "2.1.0",
+  "description": "YazhGo Taxi — Booking enquiry platform with PostgreSQL persistence and direct WhatsApp fare discussion",
   "main": "server.js",
   "engines": {
     "node": ">=18.0.0"
@@ -11,14 +11,14 @@
     "dev": "node server.js",
     "build:frontend": "node scripts/build-frontend.js",
     "hash-password": "node scripts/hash-password.js",
-    "test": "node tests/pricing-and-auth.test.js"
+    "test": "node tests/enquiry-and-auth.test.js"
   },
   "keywords": [
     "taxi",
-    "booking",
+    "booking-enquiry",
+    "whatsapp",
     "express",
     "postgresql",
-    "telegram",
     "vercel",
     "render"
   ],

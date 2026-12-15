@@ -1,17 +1,17 @@
 /* ==========================================================================
-   YAZHGO TAXI — CENTRAL PRICING CONFIGURATION & FARE ENGINE
+   YAZHGO TAXI — SHARED VEHICLE & TRIP METADATA
    Shared between Node.js backend (server.js) and browser frontend (script.js).
+   Contains vehicle models, passenger capacities, and valid trip options only.
+   Fares are discussed and finalized directly via WhatsApp.
    ========================================================================== */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) {
     module.exports = factory();
   } else {
-    root.YAZHGO_PRICING = factory();
+    root.YAZHGO_VEHICLES = factory();
   }
 }(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
-
-  const ROUND_TRIP_MIN_KM = 250;
 
   const VEHICLES = {
     sedan: {
@@ -20,9 +20,6 @@
       name: 'Sedan (Toyota Etios, Maruti Swift)',
       shortName: 'Sedan',
       models: ['Toyota Etios', 'Maruti Swift'],
-      oneWayRate: 15,
-      roundTripRate: 14,
-      minKmRoundTrip: ROUND_TRIP_MIN_KM,
       maxPassengers: 4,
       capacityLabel: '4 Passengers'
     },
@@ -32,9 +29,6 @@
       name: 'SUV (Toyota Innova, Xylo, Marazzo, Ertiga)',
       shortName: 'SUV',
       models: ['Toyota Innova', 'Mahindra Xylo', 'Mahindra Marazzo', 'Maruti Ertiga'],
-      oneWayRate: 20,
-      roundTripRate: 19,
-      minKmRoundTrip: ROUND_TRIP_MIN_KM,
       maxPassengers: 7,
       capacityLabel: '6–7 Passengers'
     },
@@ -44,9 +38,6 @@
       name: 'Innova Crysta (Toyota Innova Crysta)',
       shortName: 'Innova Crysta',
       models: ['Toyota Innova Crysta'],
-      oneWayRate: 24,
-      roundTripRate: 23,
-      minKmRoundTrip: ROUND_TRIP_MIN_KM,
       maxPassengers: 7,
       capacityLabel: '7 Passengers'
     }
@@ -64,63 +55,40 @@
     return null;
   }
 
-  /**
-   * Authoritative fare calculation shared by frontend & backend.
-   * - One-way: Total fare = Distance × One-way rate (no 250 km minimum)
-   * - Round-trip: Billable km = max(Distance, 250), Total fare = Billable km × Round-trip rate
-   * - Local trips always use one-way pricing (never round-trip minimum).
-   */
-  function calculateFare({ vehicle, tripCategory = 'outstation', tripMode = 'one-way', distanceKm }) {
+  function validateTripSelection({ vehicle, tripCategory = 'outstation', tripMode = 'one-way' }) {
     const vehicleKey = normalizeVehicleKey(vehicle);
     if (!vehicleKey || !VEHICLES[vehicleKey]) {
-      return { valid: false, error: 'Invalid vehicle category selected.' };
+      return { valid: false, error: 'Invalid vehicle preference selected.' };
     }
 
     const cat = String(tripCategory || 'outstation').trim().toLowerCase();
     if (!VALID_TRIP_CATEGORIES.includes(cat)) {
-      return { valid: false, error: 'Invalid trip category selected.' };
+      return { valid: false, error: 'Invalid journey category selected.' };
     }
 
     // Local rides must never retain round-trip mode
     const effectiveMode = cat === 'local' ? 'one-way' : String(tripMode || 'one-way').trim().toLowerCase();
     if (!VALID_TRIP_MODES.includes(effectiveMode)) {
-      return { valid: false, error: 'Invalid trip type selected.' };
+      return { valid: false, error: 'Invalid journey type selected.' };
     }
 
-    const dist = Number(distanceKm);
-    if (!Number.isFinite(dist) || dist <= 0 || dist > 10000) {
-      return { valid: false, error: 'Please enter a valid distance between 1 and 10,000 km.' };
-    }
-
-    const roundedDist = Math.round(dist);
     const veh = VEHICLES[vehicleKey];
-    const isRoundTrip = effectiveMode === 'round-trip';
-    const appliedRate = isRoundTrip ? veh.roundTripRate : veh.oneWayRate;
-    const billableKm = isRoundTrip ? Math.max(roundedDist, veh.minKmRoundTrip) : roundedDist;
-    const totalFare = billableKm * appliedRate;
-
     return {
       valid: true,
       vehicleKey: veh.key,
       vehicleName: veh.name,
       vehicleShortName: veh.shortName,
       tripCategory: cat,
-      tripMode: effectiveMode,
-      distanceKm: roundedDist,
-      billableKm,
-      appliedRate,
-      minKmApplied: isRoundTrip && roundedDist < veh.minKmRoundTrip,
-      totalFare
+      tripMode: effectiveMode
     };
   }
 
   return {
-    ROUND_TRIP_MIN_KM,
     VEHICLES,
     VALID_TRIP_CATEGORIES,
     VALID_TRIP_MODES,
     VALID_STATUSES,
     normalizeVehicleKey,
-    calculateFare
+    validateTripSelection
   };
 }));

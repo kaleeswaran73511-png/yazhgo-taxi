@@ -1,394 +1,973 @@
-#!/usr/bin/env python3
-"""
-Generate a geographically accurate, self-contained Tamil Nadu 38-District
-Route Network SVG and high-resolution PNG from data/tamilnadu-districts.geojson.
-"""
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YazhGo Taxi — Request a Taxi Anytime, Anywhere | Outstation &amp; Drop Taxi</title>
+  <meta name="description" content="Submit your taxi booking enquiry with YazhGo Taxi for one-way drops and round-trip outstation cabs across Tamil Nadu &amp; South India. Discuss fares directly on WhatsApp.">
+  <meta name="keywords" content="taxi enquiry, outstation taxi, one way drop taxi, chennai cab, pondicherry taxi, bangalore drop taxi, innova crysta taxi, yazhgo taxi">
+  <meta name="theme-color" content="#1B2019">
+  <meta property="og:title" content="YazhGo Taxi — Outstation &amp; One-Way Drop Taxi Enquiry">
+  <meta property="og:description" content="Submit your travel details and discuss vehicle availability and fare directly with YazhGo Taxi on WhatsApp.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="images/hero-car.jpg">
 
-import base64
-import html
-import io
-import json
-import math
-import os
-from PIL import Image, ImageDraw, ImageFont
+  <!-- Google Fonts: Editorial Luxury Serif + Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-GEOJSON_PATH = os.path.join("data", "tamilnadu-districts.geojson")
-DEST_DIR = os.path.join("public", "images", "destinations")
-OUT_SVG_PUBLIC = os.path.join("public", "images", "tamil-nadu-route-map.svg")
-OUT_SVG_ROOT = os.path.join("images", "tamil-nadu-route-map.svg")
-OUT_PNG_PUBLIC = os.path.join("public", "images", "tamil-nadu-route-map.png")
-OUT_PNG_ROOT = os.path.join("images", "tamil-nadu-route-map.png")
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
 
-# 16 Verified Destinations (city-level coordinates)
-DESTINATIONS = [
-    {"name": "Chennai", "lat": 13.0827, "lng": 80.2707, "img": "chennai.webp", "label_dx": 10, "label_dy": -10, "anchor": "start",
-     "callout": (925, 140)},
-    {"name": "Vellore", "lat": 12.9165, "lng": 79.1325, "img": "vellore.webp", "label_dx": 0, "label_dy": -13, "anchor": "middle",
-     "callout": None},
-    {"name": "Hosur", "lat": 12.7409, "lng": 77.8253, "img": "hosur.webp", "label_dx": -10, "label_dy": -6, "anchor": "end",
-     "callout": (90, 195)},
-    {"name": "Yercaud", "lat": 11.7753, "lng": 78.2090, "img": "yercaud.webp", "label_dx": 10, "label_dy": -9, "anchor": "start",
-     "callout": None},
-    {"name": "Salem", "lat": 11.6643, "lng": 78.1460, "img": "salem.webp", "label_dx": -12, "label_dy": 10, "anchor": "end",
-     "callout": (90, 345)},
-    {"name": "Ooty", "lat": 11.4102, "lng": 76.6950, "img": "ooty.webp", "label_dx": -14, "label_dy": -10, "anchor": "end",
-     "callout": (90, 495)},
-    {"name": "Erode", "lat": 11.3410, "lng": 77.7172, "img": "erode.webp", "label_dx": 8, "label_dy": -8, "anchor": "start",
-     "callout": None},
-    {"name": "Coimbatore", "lat": 11.0168, "lng": 76.9558, "img": "coimbatore.webp", "label_dx": -10, "label_dy": 14, "anchor": "end",
-     "callout": (90, 645)},
-    {"name": "Kumbakonam", "lat": 10.9602, "lng": 79.3845, "img": "kumbakonam.webp", "label_dx": 10, "label_dy": -10, "anchor": "start",
-     "callout": (925, 345)},
-    {"name": "Trichy", "lat": 10.7905, "lng": 78.7047, "img": "trichy.webp", "label_dx": -10, "label_dy": -8, "anchor": "end",
-     "callout": None},
-    {"name": "Thanjavur", "lat": 10.7870, "lng": 79.1378, "img": "thanjavur.webp", "label_dx": 8, "label_dy": 18, "anchor": "start",
-     "callout": (925, 505)},
-    {"name": "Kodaikanal", "lat": 10.2381, "lng": 77.4892, "img": "kodaikanal.webp", "label_dx": -10, "label_dy": 4, "anchor": "end",
-     "callout": (90, 795)},
-    {"name": "Madurai", "lat": 9.9252, "lng": 78.1198, "img": "madurai.webp", "label_dx": 10, "label_dy": 14, "anchor": "start",
-     "callout": (925, 665)},
-    {"name": "Rameswaram", "lat": 9.2881, "lng": 79.3129, "img": "rameswaram.webp", "label_dx": 10, "label_dy": -8, "anchor": "start",
-     "callout": (925, 825)},
-    {"name": "Tirunelveli", "lat": 8.7139, "lng": 77.7567, "img": "tirunelveli.webp", "label_dx": -12, "label_dy": 2, "anchor": "end",
-     "callout": (90, 945)},
-    {"name": "Kanyakumari", "lat": 8.0883, "lng": 77.5385, "img": "kanyakumari.webp", "label_dx": 10, "label_dy": 14, "anchor": "start",
-     "callout": (925, 975)},
-]
+  <link rel="stylesheet" href="style.css?v=20261215">
+</head>
+<body>
 
-ROUTES = [
-    ("Chennai", "Salem"),
-    ("Chennai", "Trichy"),
-    ("Chennai", "Madurai"),
-    ("Chennai", "Coimbatore"),
-    ("Coimbatore", "Ooty"),
-    ("Salem", "Erode"),
-    ("Salem", "Madurai"),
-    ("Trichy", "Thanjavur"),
-    ("Madurai", "Rameswaram"),
-    ("Madurai", "Kanyakumari"),
-    ("Trichy", "Kumbakonam"),
-    ("Salem", "Yercaud"),
-]
+  <!-- Top Navigation Header -->
+  <header class="site-header" id="header">
+    <div class="nav-wrapper">
+      
+      <!-- Brand Logo -->
+      <a href="#hero" class="brand-logo" aria-label="YazhGo Taxi Home">
+        <div class="logo-mark">
+          <i data-lucide="car"></i>
+        </div>
+        <div class="brand-title">
+          <span>Yazh<span class="gold-text">Go</span></span>
+        </div>
+      </a>
 
-SVG_W = 1120
-SVG_H = 1360
-MAP_LEFT = 225
-MAP_TOP = 115
-MAP_W = 640
-MAP_H = 920
+      <!-- Desktop Navigation Links -->
+      <nav class="desktop-nav" id="desktopNav">
+        <a href="#hero" class="nav-link active">Home</a>
+        <a href="#book" class="nav-link">Book</a>
+        <a href="#fleet" class="nav-link">Fleet</a>
+        <a href="#outstation" class="nav-link">Outstation</a>
+        <a href="#destinations" class="nav-link">Destinations</a>
+        <a href="#about" class="nav-link">About</a>
+        <a href="#contact" class="nav-link">Contact</a>
+      </nav>
 
+      <!-- Right Action Items -->
+      <div class="nav-actions">
+        <!-- Mobile Menu Toggle Button -->
+        <button class="mobile-toggle" id="mobileToggle" aria-label="Toggle navigation menu">
+          <i data-lucide="menu" id="menuIcon"></i>
+        </button>
+      </div>
 
-def ring_area_and_centroid(ring):
-    if len(ring) < 3:
-        return 0.0, (ring[0][0], ring[0][1]) if ring else (0.0, 0.0)
-    area2 = 0.0
-    cx = 0.0
-    cy = 0.0
-    for i in range(len(ring) - 1):
-        x0, y0 = ring[i]
-        x1, y1 = ring[i + 1]
-        cross = x0 * y1 - x1 * y0
-        area2 += cross
-        cx += (x0 + x1) * cross
-        cy += (y0 + y1) * cross
-    if abs(area2) < 1e-12:
-        xs = [p[0] for p in ring]
-        ys = [p[1] for p in ring]
-        return 0.0, (sum(xs) / len(xs), sum(ys) / len(ys))
-    return abs(area2) * 0.5, (cx / (3.0 * area2), cy / (3.0 * area2))
+    </div>
 
+    <!-- Mobile Navigation Drawer -->
+    <div class="mobile-drawer" id="mobileDrawer">
+      <div class="drawer-header">
+        <div class="brand-title">
+          <span>Yazh<span class="gold-text">Go</span> Taxi</span>
+        </div>
+        <button class="drawer-close" id="drawerClose" aria-label="Close menu">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <nav class="drawer-links">
+        <a href="#hero" class="drawer-link active" onclick="closeMobileMenu()"><i data-lucide="home"></i> Home</a>
+        <a href="#book" class="drawer-link" onclick="closeMobileMenu()"><i data-lucide="calendar"></i> Book a Taxi</a>
+        <a href="#fleet" class="drawer-link" onclick="closeMobileMenu()"><i data-lucide="car"></i> Choose Your Ride</a>
+        <a href="#outstation" class="drawer-link" onclick="closeMobileMenu()"><i data-lucide="map"></i> Outstation Trips</a>
+        <a href="#destinations" class="drawer-link" onclick="closeMobileMenu()"><i data-lucide="map-pin"></i> Popular Destinations</a>
+        <a href="#about" class="drawer-link" onclick="closeMobileMenu()"><i data-lucide="info"></i> About Us</a>
+        <a href="#contact" class="drawer-link" onclick="closeMobileMenu()"><i data-lucide="mail"></i> Contact Us</a>
+      </nav>
+      <div class="drawer-footer">
+        <a href="tel:+919489038346" class="drawer-phone">
+          <i data-lucide="phone-call"></i> 24/7 Helpline: +91 94890 38346
+        </a>
+      </div>
+    </div>
+  </header>
 
-def main():
-    with open(GEOJSON_PATH, "r", encoding="utf-8") as f:
-        geojson = json.load(f)
+  <main>
+    <!-- =========================================================================
+         SECTION 1: HERO ("YOUR RIDE. OUR PRIORITY.")
+         ========================================================================= -->
+    <section class="hero-section" id="hero">
+      <div class="hero-overlay"></div>
+      <div class="container hero-container">
+        <div class="hero-grid">
+          
+          <!-- Hero Text -->
+          <div class="hero-text-content">
+            <span class="hero-tagline">YOUR RIDE. OUR PRIORITY.</span>
+            <h1 class="hero-headline">
+              Book Your Taxi Anytime, Anywhere
+            </h1>
+            <p class="hero-subhead">
+              Safe &bull; Comfortable &bull; Affordable
+            </p>
+            <div class="hero-cta-group">
+              <a href="#book" class="btn btn-gold-pill">
+                Book a Ride <i data-lucide="arrow-right"></i>
+              </a>
+              <button class="btn btn-video-pill" onclick="openVideoModal()">
+                <span class="play-circle"><i data-lucide="play"></i></span>
+                <span>Watch Video</span>
+              </button>
+            </div>
+          </div>
 
-    features = sorted(
-        geojson["features"],
-        key=lambda ft: (ft.get("properties", {}).get("dtname") or "").lower(),
-    )
-    assert len(features) == 38, f"Expected 38 districts, found {len(features)}"
+          <!-- Hero Car Image Graphic -->
+          <div class="hero-image-wrapper">
+            <div class="hero-car-frame">
+              <img src="images/hero-car.jpg" alt="Luxury YazhGo Taxi on City Street" class="hero-car-img" loading="eager">
+              <div class="car-license-badge">YAZHGO</div>
+            </div>
+          </div>
 
-    all_lons, all_lats = [], []
-    for ft in features:
-        geom = ft["geometry"]
-        polys = [geom["coordinates"]] if geom["type"] == "Polygon" else geom["coordinates"]
-        for poly in polys:
-            for ring in poly:
-                for lon, lat in ring:
-                    all_lons.append(lon)
-                    all_lats.append(lat)
+        </div>
+      </div>
 
-    min_lon, max_lon = min(all_lons), max(all_lons)
-    min_lat, max_lat = min(all_lats), max(all_lats)
-    mid_lat = (min_lat + max_lat) / 2.0
-    cos_lat = math.cos(math.radians(mid_lat))
+      <!-- Overlapping Floating Trust Bar (Card overlapping transition) -->
+      <div class="trust-bar-container">
+        <div class="container">
+          <div class="trust-bar-card">
+            <div class="trust-item">
+              <div class="trust-icon"><i data-lucide="shield-check"></i></div>
+              <div class="trust-title">Trusted &amp; Safe Rides</div>
+            </div>
+            <div class="trust-item">
+              <div class="trust-icon"><i data-lucide="clock"></i></div>
+              <div class="trust-title">On-Time Service</div>
+            </div>
+            <div class="trust-item">
+              <div class="trust-icon"><i data-lucide="headphones"></i></div>
+              <div class="trust-title">24/7 Customer Support</div>
+            </div>
+            <div class="trust-item">
+              <div class="trust-icon"><i data-lucide="award"></i></div>
+              <div class="trust-title">Direct WhatsApp Quotes</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
 
-    geo_w = (max_lon - min_lon) * cos_lat
-    geo_h = max_lat - min_lat
-    scale = min(MAP_W / geo_w, MAP_H / geo_h)
-    offset_x = MAP_LEFT + (MAP_W - geo_w * scale) / 2.0
-    offset_y = MAP_TOP + (MAP_H - geo_h * scale) / 2.0
+    <!-- =========================================================================
+         SECTION 2: BOOK A TAXI (Interactive Form + Route Map)
+         ========================================================================= -->
+    <section class="section booking-section" id="book">
+      <div class="container">
+        
+        <div class="section-title-wrap">
+          <h2 class="serif-title">Request a Taxi</h2>
+          <p class="serif-subtitle">Submit your journey details &bull; Finalize fare on WhatsApp.</p>
+        </div>
 
-    def project(lon, lat):
-        x = offset_x + (lon - min_lon) * cos_lat * scale
-        y = offset_y + (max_lat - lat) * scale
-        return round(x, 2), round(y, 2)
+        <div class="booking-grid">
+          
+          <!-- Booking Card -->
+          <div class="booking-card">
+            
+            <!-- Category Tabs: Local Ride, Outstation, Luxury -->
+            <div class="booking-category-tabs" id="categoryTabs">
+              <button type="button" class="cat-tab" data-cat="local" onclick="switchCategory('local')">
+                <i data-lucide="car"></i> Local Ride
+              </button>
+              <button type="button" class="cat-tab active" data-cat="outstation" onclick="switchCategory('outstation')">
+                <i data-lucide="plane"></i> Outstation
+              </button>
+              <button type="button" class="cat-tab" data-cat="luxury" onclick="switchCategory('luxury')">
+                <i data-lucide="crown"></i> Luxury
+              </button>
+            </div>
 
-    dest_b64 = {}
-    for d in DESTINATIONS:
-        p = os.path.join(DEST_DIR, d["img"])
-        with Image.open(p) as im:
-            buf = io.BytesIO()
-            im.resize((96, 96), Image.Resampling.LANCZOS).save(buf, format="JPEG", quality=80)
-            dest_b64[d["name"]] = "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
+            <!-- Outstation Trip Mode (One-Way vs Round Trip) -->
+            <div class="trip-mode-pill-wrap" id="tripModeWrap">
+              <label class="trip-mode-label">
+                <input type="radio" name="tripMode" value="one-way" checked onchange="updateTripMode()">
+                <span class="mode-pill">One Way</span>
+              </label>
+              <label class="trip-mode-label">
+                <input type="radio" name="tripMode" value="round-trip" onchange="updateTripMode()">
+                <span class="mode-pill">Round Trip</span>
+              </label>
+            </div>
 
-    dest_by_name = {}
-    for d in DESTINATIONS:
-        px, py = project(d["lng"], d["lat"])
-        dest_by_name[d["name"]] = {**d, "x": px, "y": py}
+            <form class="booking-form" id="bookingForm" onsubmit="handleBookingSubmit(event)">
+              
+              <!-- Pickup Field -->
+              <div class="form-group">
+                <label for="pickupInput"><i data-lucide="map-pin"></i> Pickup Location</label>
+                <input type="text" id="pickupInput" placeholder="Enter pickup location" required autocomplete="off">
+                <!-- Quick Pickup Tags -->
+                <div class="quick-pill-tags">
+                  <button type="button" class="pill-tag" onclick="setPickup('Chennai Central Station')">Chennai Central</button>
+                  <button type="button" class="pill-tag" onclick="setPickup('Chennai Airport (MAA)')">Airport MAA</button>
+                  <button type="button" class="pill-tag" onclick="setPickup('Koyambedu Bus Terminal')">Koyambedu</button>
+                </div>
+              </div>
 
-    svg = []
-    svg.append(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {SVG_W} {SVG_H}" width="{SVG_W}" height="{SVG_H}" role="img" aria-labelledby="tnMapTitle tnMapDesc">')
-    svg.append('  <title id="tnMapTitle">YazhGo Taxi — Tamil Nadu 38-District Route Network Map</title>')
-    svg.append('  <desc id="tnMapDesc">Geographically accurate map of Tamil Nadu showing all 38 districts, 16 major destinations with photographs, and illustrative taxi route connections.</desc>')
-    svg.append("  <defs>")
-    svg.append('    <radialGradient id="navyBg" cx="50%" cy="42%" r="65%">')
-    svg.append('      <stop offset="0%" stop-color="#132342"/>')
-    svg.append('      <stop offset="100%" stop-color="#070E1C"/>')
-    svg.append("    </radialGradient>")
-    svg.append('    <linearGradient id="stateFill" x1="0%" y1="0%" x2="100%" y2="100%">')
-    svg.append('      <stop offset="0%" stop-color="#193058"/>')
-    svg.append('      <stop offset="100%" stop-color="#10203D"/>')
-    svg.append("    </linearGradient>")
-    for d in DESTINATIONS:
-        if d["callout"]:
-            cx, cy = d["callout"]
-            svg.append(f'    <clipPath id="clip-{d["name"].lower()}"><rect x="{cx}" y="{cy}" width="68" height="68" rx="10" ry="10"/></clipPath>')
-    svg.append("  </defs>")
+              <!-- Drop Field -->
+              <div class="form-group">
+                <label for="dropInput"><i data-lucide="navigation"></i> Drop Location</label>
+                <input type="text" id="dropInput" placeholder="Enter drop location" required autocomplete="off">
+                <!-- Quick Drop Tags -->
+                <div class="quick-pill-tags" id="dropQuickTags">
+                  <button type="button" class="pill-tag" onclick="setDrop('Pondicherry')">Pondicherry</button>
+                  <button type="button" class="pill-tag" onclick="setDrop('Bangalore')">Bangalore</button>
+                  <button type="button" class="pill-tag" onclick="setDrop('Coimbatore')">Coimbatore</button>
+                  <button type="button" class="pill-tag" onclick="setDrop('Madurai')">Madurai</button>
+                  <button type="button" class="pill-tag" onclick="setDrop('Tirupati')">Tirupati</button>
+                </div>
+              </div>
 
-    svg.append(f'  <rect width="{SVG_W}" height="{SVG_H}" fill="url(#navyBg)" rx="20"/>')
+              <!-- Date & Time Row -->
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="pickupDateInput"><i data-lucide="calendar"></i> Date</label>
+                  <input type="date" id="pickupDateInput" required>
+                </div>
+                <div class="form-group">
+                  <label for="pickupTimeInput"><i data-lucide="clock"></i> Time</label>
+                  <input type="time" id="pickupTimeInput" required>
+                </div>
+              </div>
 
-    # Subtle graticule lines
-    svg.append('  <g stroke="#1E345A" stroke-width="0.7" stroke-dasharray="4 6" opacity="0.55">')
-    for lat_tick in (8, 9, 10, 11, 12, 13):
-        _, gy = project(min_lon, lat_tick)
-        svg.append(f'    <line x1="36" y1="{gy}" x2="{SVG_W - 36}" y2="{gy}"/>')
-        svg.append(f'    <text x="42" y="{gy - 5}" fill="#5E7CA8" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="10" stroke="none">{lat_tick}°N</text>')
-    for lon_tick in (77, 78, 79, 80):
-        gx, _ = project(lon_tick, min_lat)
-        svg.append(f'    <line x1="{gx}" y1="92" x2="{gx}" y2="1055"/>')
-        svg.append(f'    <text x="{gx + 4}" y="1048" fill="#5E7CA8" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="10" stroke="none">{lon_tick}°E</text>')
-    svg.append("  </g>")
+              <!-- Return Date Row (for Round Trip) -->
+              <div class="form-group" id="returnDateWrap" style="display: none;">
+                <label for="returnDateInput"><i data-lucide="calendar-range"></i> Return Date (Round Trip)</label>
+                <input type="date" id="returnDateInput">
+              </div>
 
-    # Header branding
-    svg.append('  <text x="560" y="44" text-anchor="middle" fill="#D4AF6A" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="800" letter-spacing="3">YAZHGO TAXI • TAMIL NADU ROUTE NETWORK</text>')
-    svg.append('  <text x="560" y="74" text-anchor="middle" fill="#FFFFFF" font-family="Playfair Display, Georgia, serif" font-size="28" font-weight="700">All 38 Districts &amp; Major Destinations</text>')
+              <!-- Passengers & Vehicle Selection -->
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="passengerSelect"><i data-lucide="users"></i> Passengers</label>
+                  <select id="passengerSelect" onchange="onPassengerChange()">
+                    <option value="1">1 Person</option>
+                    <option value="2">2 Persons</option>
+                    <option value="3">3 Persons</option>
+                    <option value="4" selected>4 Persons (Sedan)</option>
+                    <option value="5">5 Persons (SUV)</option>
+                    <option value="6">6 Persons (SUV)</option>
+                    <option value="7">7 Persons (SUV / Innova Crysta)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="vehicleSelect"><i data-lucide="car"></i> Vehicle Preference</label>
+                  <select id="vehicleSelect" onchange="onVehicleSelectChange()">
+                    <option value="sedan" selected>Sedan (Toyota Etios, Maruti Swift)</option>
+                    <option value="suv">SUV (Innova, Xylo, Marazzo, Ertiga)</option>
+                    <option value="crysta">Innova Crysta (Toyota Innova Crysta)</option>
+                  </select>
+                </div>
+              </div>
 
-    svg.append('  <text x="955" y="255" text-anchor="middle" fill="#3B5B8C" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="4" opacity="0.65">BAY OF BENGAL</text>')
-    svg.append('  <text x="545" y="1040" text-anchor="middle" fill="#3B5B8C" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="4" opacity="0.65">INDIAN OCEAN</text>')
+              <!-- Customer Contact Details -->
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="custName"><i data-lucide="user"></i> Your Name</label>
+                  <input type="text" id="custName" placeholder="Full name" minlength="2" maxlength="100" required>
+                </div>
+                <div class="form-group">
+                  <label for="custPhone"><i data-lucide="phone"></i> Mobile Number (India)</label>
+                  <input type="tel" id="custPhone" placeholder="10-digit mobile (starts 6-9)" pattern="[6-9][0-9]{9}" maxlength="10" required>
+                </div>
+              </div>
 
-    # 1. All 38 authentic district polygons
-    district_records = []
-    svg.append('  <g id="tamilnadu-districts">')
-    for idx, ft in enumerate(features, start=1):
-        dtname = ft["properties"]["dtname"]
-        geom = ft["geometry"]
-        polys = [geom["coordinates"]] if geom["type"] == "Polygon" else geom["coordinates"]
-        path_cmds = []
-        best_area = -1.0
-        best_centroid = (0.0, 0.0)
+              <!-- Additional Requirements (Optional) -->
+              <div class="form-group">
+                <label for="additionalReqs"><i data-lucide="message-square"></i> Additional Requirements (Optional)</label>
+                <textarea id="additionalReqs" rows="2" maxlength="500" placeholder="Luggage space, pickup landmark, AC preference, or special requests"></textarea>
+              </div>
 
-        for poly in polys:
-            for r_idx, ring in enumerate(poly):
-                pts = [project(lon, lat) for lon, lat in ring]
-                if r_idx == 0:
-                    area, cent = ring_area_and_centroid(pts)
-                    if area > best_area:
-                        best_area = area
-                        best_centroid = cent
-                cmd = "M " + " L ".join(f"{x} {y}" for x, y in pts) + " Z"
-                path_cmds.append(cmd)
+              <div class="whatsapp-quote-note">
+                <i data-lucide="message-circle"></i>
+                <span>Submit your travel enquiry below — our team will confirm availability and discuss the final fare directly on WhatsApp.</span>
+              </div>
 
-        d_attr = " ".join(path_cmds)
-        svg.append(f'    <path id="dist-{idx}" d="{d_attr}" fill="url(#stateFill)" stroke="#385C94" stroke-width="1.1" stroke-linejoin="round"><title>{html.escape(dtname)}</title></path>')
-        district_records.append((idx, dtname, best_centroid[0], best_centroid[1], best_area))
-    svg.append("  </g>")
+              <!-- Honest Error Message Container -->
+              <div class="booking-error-banner" id="bookingErrorBanner" role="alert" style="display: none;"></div>
 
-    # Gold perimeter highlight
-    svg.append('  <g id="tamilnadu-outline-accent" pointer-events="none" opacity="0.45">')
-    for ft in features:
-        geom = ft["geometry"]
-        polys = [geom["coordinates"]] if geom["type"] == "Polygon" else geom["coordinates"]
-        path_cmds = []
-        for poly in polys:
-            for ring in poly:
-                pts = [project(lon, lat) for lon, lat in ring]
-                path_cmds.append("M " + " L ".join(f"{x} {y}" for x, y in pts) + " Z")
-        svg.append(f'    <path d="{" ".join(path_cmds)}" fill="none" stroke="#D4AF6A" stroke-width="0.65" stroke-linejoin="round"/>')
-    svg.append("  </g>")
+              <!-- Submit Buttons -->
+              <div class="form-submit-row">
+                <button type="submit" class="btn btn-dark-pill btn-block" id="bookingSubmitBtn">
+                  <span>Submit Booking Enquiry</span> <i data-lucide="arrow-right"></i>
+                </button>
+                <button type="button" class="btn btn-whatsapp-pill btn-block" onclick="bookViaWhatsAppInstant()">
+                  <i data-lucide="message-circle"></i> <span>Discuss Fare on WhatsApp</span>
+                </button>
+              </div>
 
-    # 2. All 38 numbered district labels at polygon centroids
-    svg.append('  <g id="district-numbers">')
-    for idx, dtname, cx, cy, area in district_records:
-        svg.append(f'    <circle cx="{cx:.1f}" cy="{cy:.1f}" r="8.5" fill="#0B162C" stroke="#4D73AB" stroke-width="0.9" opacity="0.88"/>')
-        svg.append(f'    <text x="{cx:.1f}" y="{cy + 3.2:.1f}" text-anchor="middle" fill="#9FC0EC" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="9" font-weight="700">{idx}</text>')
-    svg.append("  </g>")
+            </form>
+          </div>
 
-    # 3. 12 illustrative schematic route connections
-    svg.append('  <g id="illustrative-routes">')
-    for a_name, b_name in ROUTES:
-        a = dest_by_name[a_name]
-        b = dest_by_name[b_name]
-        svg.append(f'    <line x1="{a["x"]}" y1="{a["y"]}" x2="{b["x"]}" y2="{b["y"]}" stroke="#D4AF6A" stroke-width="2" stroke-dasharray="7 5" opacity="0.78"/>')
-    svg.append("  </g>")
+          <!-- Right Side: Geographically Accurate Tamil Nadu 38-District Route Network Map -->
+          <div class="route-map-panel" id="route-network">
+            <div class="map-card-inner">
+              <div class="map-header route-network-header">
+                <div class="map-badge"><i data-lucide="compass"></i> Tamil Nadu Route Network</div>
+                <h3 class="map-title">Our Tamil Nadu Route Network</h3>
+                <p class="map-sub">Explore Tamil Nadu with YazhGo Taxi &mdash; all 38 districts &amp; 16 major hubs.</p>
+              </div>
 
-    # 4. External photo callouts with thin leader lines to exact city coordinates
-    svg.append('  <g id="destination-photo-callouts">')
-    for d in DESTINATIONS:
-        if not d["callout"]:
-            continue
-        p = dest_by_name[d["name"]]
-        cx, cy = d["callout"]
-        lx = cx + 68 if cx < 500 else cx
-        ly = cy + 34
-        svg.append(f'    <line x1="{lx}" y1="{ly}" x2="{p["x"]}" y2="{p["y"]}" stroke="#D4AF6A" stroke-width="1.15" stroke-dasharray="3 3" opacity="0.8"/>')
-        svg.append(f'    <rect x="{cx - 3}" y="{cy - 3}" width="150" height="74" rx="12" fill="#0D1930" stroke="#D4AF6A" stroke-width="1.4"/>')
-        svg.append(f'    <image href="{dest_b64[d["name"]]}" x="{cx}" y="{cy}" width="68" height="68" preserveAspectRatio="xMidYMid slice" clip-path="url(#clip-{d["name"].lower()})"/>')
-        svg.append(f'    <text x="{cx + 75}" y="{cy + 32}" fill="#FFFFFF" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="11" font-weight="800">{html.escape(d["name"])}</text>')
-        svg.append(f'    <text x="{cx + 75}" y="{cy + 47}" fill="#D4AF6A" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="9" font-weight="600">Taxi Hub</text>')
-    svg.append("  </g>")
+              <div class="route-map-container">
+                <img
+                  src="images/tamil-nadu-route-map.svg"
+                  onerror="this.onerror=null;this.src='images/tamil-nadu-route-map.png';"
+                  alt="Geographical map of Tamil Nadu showing all 38 district boundaries, 16 major destinations, and illustrative YazhGo Taxi connections"
+                  class="tamil-nadu-route-map"
+                  width="1120"
+                  height="1360"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
 
-    # 5. All 16 destination markers & city labels at exact projected coordinates
-    svg.append('  <g id="destination-markers">')
-    for d in DESTINATIONS:
-        p = dest_by_name[d["name"]]
-        px, py = p["x"], p["y"]
-        svg.append(f'    <circle cx="{px}" cy="{py}" r="8" fill="#D4AF6A" opacity="0.25"/>')
-        svg.append(f'    <circle cx="{px}" cy="{py}" r="5" fill="#D4AF6A" stroke="#FFFFFF" stroke-width="1.8"/>')
-        tx = px + d["label_dx"]
-        ty = py + d["label_dy"]
-        svg.append(f'    <text x="{tx}" y="{ty}" text-anchor="{d["anchor"]}" fill="#FFFFFF" stroke="#070E1C" stroke-width="3" paint-order="stroke" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="800">{html.escape(d["name"])}</text>')
-    svg.append("  </g>")
+              <!-- Quick City Selection Strip (Keyboard & Mobile Accessible) -->
+              <div class="tn-quick-cities" aria-label="Quick Select Destination">
+                <button type="button" class="tn-city-chip" onclick="selectDestination('Chennai', 150)">Chennai</button>
+                <button type="button" class="tn-city-chip" onclick="selectDestination('Coimbatore', 510)">Coimbatore</button>
+                <button type="button" class="tn-city-chip" onclick="selectDestination('Madurai', 460)">Madurai</button>
+                <button type="button" class="tn-city-chip" onclick="selectDestination('Tiruchirappalli', 330)">Trichy</button>
+                <button type="button" class="tn-city-chip" onclick="selectDestination('Salem', 340)">Salem</button>
+                <button type="button" class="tn-city-chip" onclick="selectDestination('Thanjavur', 340)">Thanjavur</button>
+                <button type="button" class="tn-city-chip" onclick="selectDestination('Ooty', 560)">Ooty</button>
+                <button type="button" class="tn-city-chip" onclick="selectDestination('Rameswaram', 560)">Rameswaram</button>
+                <button type="button" class="tn-city-chip" onclick="selectDestination('Kanyakumari', 705)">Kanyakumari</button>
+                <button type="button" class="tn-city-chip" onclick="selectDestination('Vellore', 140)">Vellore</button>
+                <button type="button" class="tn-city-chip" onclick="selectDestination('Kodaikanal', 525)">Kodaikanal</button>
+                <button type="button" class="tn-city-chip" onclick="selectDestination('Yercaud', 360)">Yercaud</button>
+              </div>
 
-    # 6. Legend + All 38 Districts Index
-    svg.append('  <rect x="36" y="1068" width="1048" height="264" rx="14" fill="#0B1528" stroke="#284676" stroke-width="1.2"/>')
-    svg.append('  <circle cx="66" cy="1094" r="5" fill="#D4AF6A" stroke="#FFFFFF" stroke-width="1.5"/>')
-    svg.append('  <text x="80" y="1098" fill="#FFFFFF" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="11.5" font-weight="700">Major Taxi Destination (Exact Coordinates)</text>')
-    svg.append('  <line x1="390" y1="1094" x2="430" y2="1094" stroke="#D4AF6A" stroke-width="2.2" stroke-dasharray="6 4"/>')
-    svg.append('  <text x="440" y="1098" fill="#D4AF6A" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="11.5" font-weight="700">Illustrative Route Connection (Not live road geometry)</text>')
-    svg.append('  <rect x="820" y="1086" width="16" height="14" rx="3" fill="#162A4C" stroke="#385C94" stroke-width="1.2"/>')
-    svg.append('  <text x="844" y="1098" fill="#9FC0EC" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="11.5" font-weight="700">1–38 Tamil Nadu Districts</text>')
-    svg.append('  <line x1="56" y1="1114" x2="1064" y2="1114" stroke="#1E365E" stroke-width="1"/>')
+              <!-- Quick Route Selector Strip -->
+              <div class="popular-route-strip">
+                <span class="strip-label">Popular Routes:</span>
+                <button type="button" class="route-pill-btn" onclick="setQuickRoute('Chennai', 'Pondicherry')">
+                  Chennai &rarr; Pondicherry (~150 km)
+                </button>
+                <button type="button" class="route-pill-btn" onclick="setQuickRoute('Chennai', 'Bangalore')">
+                  Chennai &rarr; Bangalore (~350 km)
+                </button>
+                <button type="button" class="route-pill-btn" onclick="setQuickRoute('Coimbatore', 'Ooty')">
+                  Coimbatore &rarr; Ooty (~90 km)
+                </button>
+              </div>
 
-    col_x = [60, 315, 570, 825]
-    for i, (idx, dtname, _, _, _) in enumerate(district_records):
-        col = i // 10
-        row = i % 10
-        x = col_x[col]
-        y = 1138 + row * 19
-        svg.append(f'  <text x="{x}" y="{y}" fill="#D4AF6A" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="11" font-weight="800">{idx:02d}.</text>')
-        svg.append(f'  <text x="{x + 24}" y="{y}" fill="#E2EAF6" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="11" font-weight="500">{html.escape(dtname)}</text>')
+            </div>
+          </div>
 
-    svg.append('  <text x="560" y="1350" text-anchor="middle" fill="#6F8CB8" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="10">Boundary Source: datta07/INDIAN-SHAPEFILES (Tamil Nadu 38 Districts GeoJSON) • YazhGo Taxi</text>')
-    svg.append("</svg>")
+        </div>
 
-    svg_text = "\n".join(svg)
-    for out_path in (OUT_SVG_PUBLIC, OUT_SVG_ROOT):
-        with open(out_path, "w", encoding="utf-8") as f:
-            f.write(svg_text)
-        print(f"Wrote SVG: {out_path} ({os.path.getsize(out_path)} bytes)")
+      </div>
+    </section>
 
-    # High-resolution PNG export via Pillow
-    scale_png = 1.5
-    pw, ph = int(SVG_W * scale_png), int(SVG_H * scale_png)
-    png_img = Image.new("RGB", (pw, ph), (9, 18, 36))
-    draw = ImageDraw.Draw(png_img)
+    <!-- =========================================================================
+         SECTION 3: OUR FLEET ("CHOOSE YOUR RIDE")
+         ========================================================================= -->
+    <section class="section fleet-section" id="fleet">
+      <div class="container">
+        
+        <div class="section-title-wrap">
+          <span class="section-tag-gold">OUR FLEET</span>
+          <h2 class="serif-title">Choose Your Ride</h2>
+          <p class="serif-subtitle">From economy to luxury, we have the perfect car for you.</p>
+          <div class="mobile-swipe-hint">
+            <i data-lucide="move-horizontal"></i>
+            <span>Swipe to explore our fleet</span>
+          </div>
+        </div>
 
-    try:
-        font_title = ImageFont.truetype("C:/Windows/Fonts/georgia.ttf", int(26 * scale_png))
-        font_sub = ImageFont.truetype("C:/Windows/Fonts/arialbd.ttf", int(12 * scale_png))
-        font_city = ImageFont.truetype("C:/Windows/Fonts/arialbd.ttf", int(11 * scale_png))
-        font_num = ImageFont.truetype("C:/Windows/Fonts/arialbd.ttf", int(9 * scale_png))
-        font_leg = ImageFont.truetype("C:/Windows/Fonts/arial.ttf", int(11 * scale_png))
-    except Exception:
-        font_title = font_sub = font_city = font_num = font_leg = ImageFont.load_default()
+        <!-- 3-Card Official Fleet Grid -->
+        <div class="fleet-grid-4 fleet-grid-3">
+          
+          <!-- Card 1: Sedan -->
+          <div class="fleet-item-card">
+            <div class="fleet-card-img-wrap">
+              <img src="images/swift.png" alt="Sedan — Toyota Etios, Maruti Swift" class="fleet-car-img" loading="lazy">
+            </div>
+            <div class="fleet-card-body">
+              <h3 class="fleet-car-name">Sedan</h3>
+              <p class="fleet-car-desc">Toyota Etios &bull; Maruti Swift</p>
+              <div class="fleet-card-extra">
+                <div class="extra-batta">Up to 4 Passengers</div>
+                <div class="extra-terms">One-Way &amp; Round-Trip Available</div>
+              </div>
+              <button class="btn btn-dark-pill btn-block" onclick="selectFleetAndScroll('sedan')">
+                Request a Taxi &rarr;
+              </button>
+            </div>
+          </div>
 
-    draw.text((pw // 2, int(36 * scale_png)), "YAZHGO TAXI • TAMIL NADU ROUTE NETWORK", fill=(212, 175, 106), font=font_sub, anchor="mm")
-    draw.text((pw // 2, int(68 * scale_png)), "All 38 Districts & Major Destinations", fill=(255, 255, 255), font=font_title, anchor="mm")
+          <!-- Card 2: SUV -->
+          <div class="fleet-item-card">
+            <div class="fleet-card-img-wrap">
+              <img src="images/ertiga.png" alt="SUV — Toyota Innova, Xylo, Marazzo, Ertiga" class="fleet-car-img" loading="lazy">
+            </div>
+            <div class="fleet-card-body">
+              <h3 class="fleet-car-name">SUV</h3>
+              <p class="fleet-car-desc">Innova &bull; Xylo &bull; Marazzo &bull; Ertiga</p>
+              <div class="fleet-card-extra">
+                <div class="extra-batta">6&ndash;7 Passengers</div>
+                <div class="extra-terms">Spacious Family &amp; Group Travel</div>
+              </div>
+              <button class="btn btn-dark-pill btn-block" onclick="selectFleetAndScroll('suv')">
+                Request a Taxi &rarr;
+              </button>
+            </div>
+          </div>
 
-    for ft in features:
-        geom = ft["geometry"]
-        polys = [geom["coordinates"]] if geom["type"] == "Polygon" else geom["coordinates"]
-        for poly in polys:
-            for r_idx, ring in enumerate(poly):
-                pts = [(project(lon, lat)[0] * scale_png, project(lon, lat)[1] * scale_png) for lon, lat in ring]
-                if len(pts) >= 3 and r_idx == 0:
-                    draw.polygon(pts, fill=(22, 41, 75), outline=(56, 92, 148))
+          <!-- Card 3: Innova Crysta -->
+          <div class="fleet-item-card featured-luxury">
+            <div class="fleet-badge-pill">VIP Executive</div>
+            <div class="fleet-card-img-wrap">
+              <img src="images/crysta.webp" alt="Toyota Innova Crysta" class="fleet-car-img" loading="lazy">
+            </div>
+            <div class="fleet-card-body">
+              <h3 class="fleet-car-name">Innova Crysta</h3>
+              <p class="fleet-car-desc">Toyota Innova Crysta</p>
+              <div class="fleet-card-extra">
+                <div class="extra-batta">Up to 7 Passengers</div>
+                <div class="extra-terms">Executive Chauffeur Comfort</div>
+              </div>
+              <button class="btn btn-dark-pill btn-block" onclick="selectFleetAndScroll('crysta')">
+                Request a Taxi &rarr;
+              </button>
+            </div>
+          </div>
 
-    for idx, dtname, cx, cy, _ in district_records:
-        px, py = cx * scale_png, cy * scale_png
-        r = 8 * scale_png
-        draw.ellipse((px - r, py - r, px + r, py + r), fill=(11, 22, 44), outline=(77, 115, 171), width=1)
-        draw.text((px, py), str(idx), fill=(159, 192, 236), font=font_num, anchor="mm")
+        </div>
 
-    for a_name, b_name in ROUTES:
-        a, b = dest_by_name[a_name], dest_by_name[b_name]
-        draw.line(
-            [(a["x"] * scale_png, a["y"] * scale_png), (b["x"] * scale_png, b["y"] * scale_png)],
-            fill=(212, 175, 106),
-            width=max(2, int(2 * scale_png)),
-        )
+      </div>
+    </section>
 
-    for d in DESTINATIONS:
-        if not d["callout"]:
-            continue
-        p = dest_by_name[d["name"]]
-        cx, cy = d["callout"]
-        lx = (cx + 68 if cx < 500 else cx) * scale_png
-        ly = (cy + 34) * scale_png
-        draw.line([(lx, ly), (p["x"] * scale_png, p["y"] * scale_png)], fill=(212, 175, 106), width=2)
-        bx0, by0 = int((cx - 3) * scale_png), int((cy - 3) * scale_png)
-        bx1, by1 = int((cx + 147) * scale_png), int((cy + 71) * scale_png)
-        draw.rounded_rectangle((bx0, by0, bx1, by1), radius=14, fill=(13, 25, 48), outline=(212, 175, 106), width=2)
-        thumb_path = os.path.join(DEST_DIR, d["img"])
-        with Image.open(thumb_path) as tim:
-            tsize = int(68 * scale_png)
-            tim_resized = tim.convert("RGB").resize((tsize, tsize), Image.Resampling.LANCZOS)
-            png_img.paste(tim_resized, (int(cx * scale_png), int(cy * scale_png)))
-        draw.text((int((cx + 74) * scale_png), int((cy + 32) * scale_png)), d["name"], fill=(255, 255, 255), font=font_num, anchor="lm")
+    <!-- =========================================================================
+         SECTION 4: OUTSTATION TRIPS ("EXPLORE BEYOND LIMITS")
+         ========================================================================= -->
+    <section class="section outstation-section" id="outstation">
+      <div class="container">
+        <div class="outstation-card-container">
+          
+          <!-- Left Scenic Driving Photo Banner -->
+          <div class="outstation-photo-banner">
+            <img src="images/outstation-road.jpg" alt="Scenic Highway Outstation Road Trip" class="outstation-bg-img" loading="lazy">
+            <div class="outstation-photo-overlay">
+              <button class="btn btn-dark-pill" onclick="scrollToBookingOutstation()">
+                Plan Your Trip &rarr;
+              </button>
+            </div>
+          </div>
 
-    for d in DESTINATIONS:
-        p = dest_by_name[d["name"]]
-        px, py = p["x"] * scale_png, p["y"] * scale_png
-        r = 5 * scale_png
-        draw.ellipse((px - r, py - r, px + r, py + r), fill=(212, 175, 106), outline=(255, 255, 255), width=2)
-        anchor_map = {"start": "lm", "end": "rm", "middle": "mm"}
-        draw.text(
-            ((p["x"] + d["label_dx"]) * scale_png, (p["y"] + d["label_dy"]) * scale_png),
-            d["name"],
-            fill=(255, 255, 255),
-            font=font_city,
-            anchor=anchor_map.get(d["anchor"], "lm"),
-        )
+          <!-- Right Content & Feature List -->
+          <div class="outstation-content-pane">
+            <span class="section-tag-gold">OUTSTATION TRIPS</span>
+            <h2 class="serif-title">Explore Beyond Limits</h2>
+            <p class="serif-subtitle">Plan your outstation journey with ease and comfort.</p>
 
-    draw.rounded_rectangle(
-        (int(36 * scale_png), int(1068 * scale_png), int(1084 * scale_png), int(1332 * scale_png)),
-        radius=16,
-        fill=(11, 21, 40),
-        outline=(40, 70, 118),
-        width=2,
-    )
-    for i, (idx, dtname, _, _, _) in enumerate(district_records):
-        col = i // 10
-        row = i % 10
-        x = col_x[col] * scale_png
-        y = (1134 + row * 19) * scale_png
-        draw.text((x, y), f"{idx:02d}. {dtname}", fill=(226, 234, 246), font=font_leg, anchor="lm")
+            <div class="outstation-features-grid">
+              
+              <div class="feature-capsule">
+                <div class="capsule-icon"><i data-lucide="repeat"></i></div>
+                <div class="capsule-text">
+                  <strong>One-Way &amp; Round Trip</strong>
+                  <small>No return charges for one-way drops</small>
+                </div>
+              </div>
 
-    for out_png in (OUT_PNG_PUBLIC, OUT_PNG_ROOT):
-        png_img.save(out_png, "PNG", optimize=True)
-        print(f"Wrote PNG: {out_png} ({os.path.getsize(out_png)} bytes)")
+              <div class="feature-capsule">
+                <div class="capsule-icon"><i data-lucide="badge-percent"></i></div>
+                <div class="capsule-text">
+                  <strong>Affordable Packages</strong>
+                  <small>Transparent per-km rate guarantee</small>
+                </div>
+              </div>
 
+              <div class="feature-capsule">
+                <div class="capsule-icon"><i data-lucide="clock"></i></div>
+                <div class="capsule-text">
+                  <strong>Flexible Scheduling</strong>
+                  <small>24/7 doorstep pickup anytime</small>
+                </div>
+              </div>
 
-if __name__ == "__main__":
-    main()
+              <div class="feature-capsule">
+                <div class="capsule-icon"><i data-lucide="shield-check"></i></div>
+                <div class="capsule-text">
+                  <strong>Safe &amp; Reliable</strong>
+                  <small>Police-verified courteous chauffeurs</small>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         SECTION 5: POPULAR DESTINATIONS (8 HD Place Cards + Mobile Carousel)
+         ========================================================================= -->
+    <section class="section destinations-section" id="destinations">
+      <div class="container">
+
+        <div class="section-title-wrap">
+          <span class="section-tag-gold">POPULAR DESTINATIONS</span>
+          <h2 class="serif-title">Explore Tamil Nadu in Comfort</h2>
+          <p class="serif-subtitle">Tap any destination below to book your one-way drop or round-trip cab instantly.</p>
+          <div class="mobile-swipe-hint">
+            <i data-lucide="move-horizontal"></i>
+            <span>Swipe to explore all 8 cities</span>
+          </div>
+        </div>
+
+        <div class="destinations-grid-8">
+
+          <!-- 1. Chennai -->
+          <article class="destination-card" onclick="selectDestination('Chennai', 150)">
+            <div class="dest-poster-wrap">
+              <img src="images/place-chennai.jpg" alt="Chennai — Marina & Central Drop Taxi" class="dest-poster-img" loading="lazy">
+            </div>
+            <div class="dest-card-footer">
+              <div class="dest-meta">
+                <span class="dest-tag">Capital Hub</span>
+                <span class="dest-sub">Airport &amp; City Drops</span>
+              </div>
+              <button type="button" class="btn-dest-book" aria-label="Book taxi to Chennai">
+                Book <i data-lucide="arrow-right"></i>
+              </button>
+            </div>
+          </article>
+
+          <!-- 2. Coimbatore -->
+          <article class="destination-card" onclick="selectDestination('Coimbatore', 510)">
+            <div class="dest-poster-wrap">
+              <img src="images/place-coimbatore.jpg" alt="Coimbatore — Outstation & Airport Taxi" class="dest-poster-img" loading="lazy">
+            </div>
+            <div class="dest-card-footer">
+              <div class="dest-meta">
+                <span class="dest-tag">Western Hub</span>
+                <span class="dest-sub">Gateway to Nilgiris</span>
+              </div>
+              <button type="button" class="btn-dest-book" aria-label="Book taxi to Coimbatore">
+                Book <i data-lucide="arrow-right"></i>
+              </button>
+            </div>
+          </article>
+
+          <!-- 3. Ooty -->
+          <article class="destination-card" onclick="selectDestination('Ooty', 560)">
+            <div class="dest-poster-wrap">
+              <img src="images/place-ooty.jpg" alt="Ooty The Nilgiris — Hill Station Cab" class="dest-poster-img" loading="lazy">
+            </div>
+            <div class="dest-card-footer">
+              <div class="dest-meta">
+                <span class="dest-tag">Hill Station</span>
+                <span class="dest-sub">Queen of Hill Stations</span>
+              </div>
+              <button type="button" class="btn-dest-book" aria-label="Book taxi to Ooty">
+                Book <i data-lucide="arrow-right"></i>
+              </button>
+            </div>
+          </article>
+
+          <!-- 4. Madurai -->
+          <article class="destination-card" onclick="selectDestination('Madurai', 460)">
+            <div class="dest-poster-wrap">
+              <img src="images/place-madurai.jpg" alt="Madurai — Temple City Drop Taxi" class="dest-poster-img" loading="lazy">
+            </div>
+            <div class="dest-card-footer">
+              <div class="dest-meta">
+                <span class="dest-tag">Heritage City</span>
+                <span class="dest-sub">Meenakshi Temple</span>
+              </div>
+              <button type="button" class="btn-dest-book" aria-label="Book taxi to Madurai">
+                Book <i data-lucide="arrow-right"></i>
+              </button>
+            </div>
+          </article>
+
+          <!-- 5. Thanjavur -->
+          <article class="destination-card" onclick="selectDestination('Thanjavur', 340)">
+            <div class="dest-poster-wrap">
+              <img src="images/place-thanjavur.jpg" alt="Thanjavur — Brihadeeswarar Temple Taxi" class="dest-poster-img" loading="lazy">
+            </div>
+            <div class="dest-card-footer">
+              <div class="dest-meta">
+                <span class="dest-tag">Chola Heritage</span>
+                <span class="dest-sub">Big Temple Tour</span>
+              </div>
+              <button type="button" class="btn-dest-book" aria-label="Book taxi to Thanjavur">
+                Book <i data-lucide="arrow-right"></i>
+              </button>
+            </div>
+          </article>
+
+          <!-- 6. Tiruchirappalli -->
+          <article class="destination-card" onclick="selectDestination('Tiruchirappalli', 330)">
+            <div class="dest-poster-wrap">
+              <img src="images/place-trichy.jpg" alt="Tiruchirappalli — Rockfort & Srirangam Cab" class="dest-poster-img" loading="lazy">
+            </div>
+            <div class="dest-card-footer">
+              <div class="dest-meta">
+                <span class="dest-tag">Central Hub</span>
+                <span class="dest-sub">Rockfort &amp; Srirangam</span>
+              </div>
+              <button type="button" class="btn-dest-book" aria-label="Book taxi to Tiruchirappalli">
+                Book <i data-lucide="arrow-right"></i>
+              </button>
+            </div>
+          </article>
+
+          <!-- 7. Rameswaram -->
+          <article class="destination-card" onclick="selectDestination('Rameswaram', 560)">
+            <div class="dest-poster-wrap">
+              <img src="images/place-rameswaram.jpg" alt="Rameswaram — Pilgrimage & Pamban Bridge Taxi" class="dest-poster-img" loading="lazy">
+            </div>
+            <div class="dest-card-footer">
+              <div class="dest-meta">
+                <span class="dest-tag">Sacred Island</span>
+                <span class="dest-sub">Pamban &amp; Temple</span>
+              </div>
+              <button type="button" class="btn-dest-book" aria-label="Book taxi to Rameswaram">
+                Book <i data-lucide="arrow-right"></i>
+              </button>
+            </div>
+          </article>
+
+          <!-- 8. Kanyakumari -->
+          <article class="destination-card" onclick="selectDestination('Kanyakumari', 705)">
+            <div class="dest-poster-wrap">
+              <img src="images/place-kanyakumari.jpg" alt="Kanyakumari — Sunrise & Triveni Sangam Taxi" class="dest-poster-img" loading="lazy">
+            </div>
+            <div class="dest-card-footer">
+              <div class="dest-meta">
+                <span class="dest-tag">Coastal Tip</span>
+                <span class="dest-sub">Sunrise &amp; Memorial</span>
+              </div>
+              <button type="button" class="btn-dest-book" aria-label="Book taxi to Kanyakumari">
+                Book <i data-lucide="arrow-right"></i>
+              </button>
+            </div>
+          </article>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         SECTION 6: ABOUT US ("YAZHGO — MORE THAN JUST A TAXI")
+         ========================================================================= -->
+    <section class="section about-section" id="about">
+      <div class="container">
+        <div class="about-grid">
+          
+          <!-- Left Text & Stat Counters -->
+          <div class="about-left-pane">
+            <span class="section-tag-gold">ABOUT US</span>
+            <h2 class="serif-title">YazhGo &ndash; More Than Just a Taxi</h2>
+            <p class="about-body-text">
+              We are committed to providing safe, reliable, and comfortable travel solutions for every journey. With a passion for better mobility, we aim to make your travel experience smooth and stress-free across Tamil Nadu, Bangalore, Kerala, and Andhra Pradesh.
+            </p>
+            <div class="about-btn-wrap">
+              <button class="btn btn-dark-pill" onclick="openAboutModal()">
+                Know More &rarr;
+              </button>
+            </div>
+
+            <!-- Stats Bar -->
+            <div class="about-stats-row">
+              <div class="stat-item">
+                <div class="stat-icon"><i data-lucide="users"></i></div>
+                <div class="stat-info">
+                  <div class="stat-num">10M+</div>
+                  <div class="stat-label">Happy Riders</div>
+                </div>
+              </div>
+
+              <div class="stat-item">
+                <div class="stat-icon"><i data-lucide="star"></i></div>
+                <div class="stat-info">
+                  <div class="stat-num">4.8/5</div>
+                  <div class="stat-label">Customer Rating</div>
+                </div>
+              </div>
+
+              <div class="stat-item">
+                <div class="stat-icon"><i data-lucide="map-pin"></i></div>
+                <div class="stat-info">
+                  <div class="stat-num">100+</div>
+                  <div class="stat-label">Cities Coverage</div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Right Arched Highway Image -->
+          <div class="about-right-pane">
+            <div class="arched-window-wrapper">
+              <img src="images/sunset-drive.jpg" alt="Ride Better, Live Better Sunset Drive" class="arched-img" loading="lazy">
+              <div class="cursive-badge">
+                <span>Ride Better, Live Better</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         SECTION 6: CONTACT US ("GET IN TOUCH")
+         ========================================================================= -->
+    <section class="section contact-section" id="contact">
+      <div class="container">
+        
+        <div class="contact-card-wrapper">
+          <div class="contact-grid">
+            
+            <!-- Left Contact Information -->
+            <div class="contact-left-info">
+              <span class="section-tag-gold">GET IN TOUCH</span>
+              <h2 class="serif-title">Contact Us</h2>
+              <p class="serif-subtitle">We're here to help! Reach out to us anytime.</p>
+
+              <div class="contact-details-list">
+                
+                <a href="tel:+919489038346" class="contact-entry">
+                  <div class="contact-icon-circle"><i data-lucide="phone"></i></div>
+                  <div class="contact-text">
+                    <strong>+91 94890 38346</strong>
+                    <small>24/7 Support Hotline</small>
+                  </div>
+                </a>
+
+                <a href="mailto:support@yazhgo.com" class="contact-entry">
+                  <div class="contact-icon-circle"><i data-lucide="mail"></i></div>
+                  <div class="contact-text">
+                    <strong>support@yazhgo.com</strong>
+                    <small>Customer &amp; Booking Enquiries</small>
+                  </div>
+                </a>
+
+                <div class="contact-entry">
+                  <div class="contact-icon-circle"><i data-lucide="map-pin"></i></div>
+                  <div class="contact-text">
+                    <strong>142 Anna Salai, Mount Road</strong>
+                    <small>Chennai, Tamil Nadu - 600002</small>
+                  </div>
+                </div>
+
+              </div>
+
+              <!-- City Skyline Silhouette Line Art Graphic -->
+              <div class="skyline-art-container">
+                <svg viewBox="0 0 400 60" class="skyline-svg">
+                  <path d="M0,58 L30,58 L30,35 L45,35 L45,45 L60,45 L60,25 L75,25 L75,10 L85,5 L95,10 L95,40 L115,40 L115,30 L130,30 L130,58 L160,58 L160,20 L180,20 L180,45 L200,45 L200,15 L215,8 L230,15 L230,50 L260,50 L260,30 L275,30 L275,58 L310,58 L310,22 L330,22 L330,48 L350,48 L350,18 L370,18 L370,58 L400,58" fill="none" stroke="#C5A059" stroke-width="2" opacity="0.65" />
+                </svg>
+              </div>
+
+            </div>
+
+            <!-- Right Contact Message Form -->
+            <div class="contact-right-form">
+              <form class="contact-box-form" onsubmit="handleContactSubmit(event)">
+                <div class="form-group">
+                  <label for="contactName">Your Name</label>
+                  <input type="text" id="contactName" placeholder="Full name" required>
+                </div>
+
+                <div class="form-group">
+                  <label for="contactEmail">Your Email / Phone</label>
+                  <input type="text" id="contactEmail" placeholder="Email or 10-digit mobile" required>
+                </div>
+
+                <div class="form-group">
+                  <label for="contactMessage">Your Message</label>
+                  <textarea id="contactMessage" rows="4" placeholder="How can our dispatch team assist you today?" required></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-dark-pill btn-block" id="contactSubmitBtn">
+                  <i data-lucide="message-circle"></i> <span>Send via WhatsApp</span> <i data-lucide="arrow-right"></i>
+                </button>
+              </form>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================================
+       FOOTER
+       ========================================================================= -->
+  <footer class="site-footer">
+    <div class="container footer-container">
+      
+      <div class="footer-grid">
+        
+        <!-- Brand Info -->
+        <div class="footer-col brand-col">
+          <div class="footer-logo">
+            <div class="logo-mark"><i data-lucide="car"></i></div>
+            <span class="brand-title">Yazh<span class="gold-text">Go</span> Taxi</span>
+          </div>
+          <p class="footer-desc">
+            Your trusted chauffeur and drop taxi network across South India. Guaranteed transparent per-km billing, sanitized AC vehicles, and 24/7 dedicated customer care.
+          </p>
+          <div class="footer-social-row">
+            <a href="#" aria-label="Facebook"><i data-lucide="facebook"></i></a>
+            <a href="#" aria-label="Instagram"><i data-lucide="instagram"></i></a>
+            <a href="#" aria-label="Twitter"><i data-lucide="twitter"></i></a>
+            <a href="https://wa.me/919489038346" aria-label="WhatsApp"><i data-lucide="message-circle"></i></a>
+          </div>
+        </div>
+
+        <!-- Quick Links -->
+        <div class="footer-col">
+          <h4 class="footer-col-title">Quick Links</h4>
+          <ul class="footer-nav-list">
+            <li><a href="#hero">Home</a></li>
+            <li><a href="#book">Book a Taxi</a></li>
+            <li><a href="#fleet">Our Fleet</a></li>
+            <li><a href="#outstation">Outstation Trips</a></li>
+            <li><a href="#about">About Us</a></li>
+            <li><a href="#contact">Contact Us</a></li>
+          </ul>
+        </div>
+
+        <!-- Popular Routes -->
+        <div class="footer-col">
+          <h4 class="footer-col-title">Popular Routes</h4>
+          <ul class="footer-nav-list">
+            <li><a href="#book" onclick="setQuickRoute('Chennai', 'Pondicherry')">Chennai &rarr; Pondicherry</a></li>
+            <li><a href="#book" onclick="setQuickRoute('Chennai', 'Bangalore')">Chennai &rarr; Bangalore</a></li>
+            <li><a href="#book" onclick="setQuickRoute('Coimbatore', 'Ooty')">Coimbatore &rarr; Ooty</a></li>
+            <li><a href="#book" onclick="setQuickRoute('Madurai', 'Rameswaram')">Madurai &rarr; Rameswaram</a></li>
+            <li><a href="#book" onclick="setQuickRoute('Chennai', 'Vellore')">Chennai &rarr; Vellore</a></li>
+          </ul>
+        </div>
+
+        <!-- Contact Support -->
+        <div class="footer-col">
+          <h4 class="footer-col-title">Contact &amp; 24/7 Support</h4>
+          <div class="footer-contact-items">
+            <p><i data-lucide="phone"></i> +91 94890 38346</p>
+            <p><i data-lucide="mail"></i> bookings@yazhgo.com</p>
+            <p><i data-lucide="map-pin"></i> 142 Anna Salai, Chennai 600002</p>
+            <p><i data-lucide="clock"></i> 24 Hours &bull; 7 Days &bull; 365 Days</p>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="footer-bottom-bar">
+        <p>&copy; 2026 YazhGo Taxi Service. All rights reserved.</p>
+        <div class="footer-legal-links">
+          <a href="#">Privacy Policy</a>
+          <a href="#">Terms of Service</a>
+          <a href="#">Tariff Policy</a>
+        </div>
+      </div>
+
+    </div>
+  </footer>
+
+  <!-- Floating Mobile Quick Action Buttons -->
+  <div class="mobile-floating-bar">
+    <a href="https://wa.me/919489038346?text=Hi%20YazhGo%20Taxi,%20I%20want%20to%20book%20a%20cab" target="_blank" rel="noopener" class="float-btn float-wa" aria-label="Book on WhatsApp">
+      <i data-lucide="message-circle"></i>
+      <span>WhatsApp</span>
+    </a>
+    <a href="tel:+919489038346" class="float-btn float-call" aria-label="Call Taxi Helpline">
+      <i data-lucide="phone-call"></i>
+      <span>Call Cab</span>
+    </a>
+  </div>
+
+  <!-- =========================================================================
+       MODALS
+       ========================================================================= -->
+
+  <!-- 1. Booking Success Confirmation Modal -->
+  <div class="modal-backdrop" id="bookingSuccessModal" style="display: none;">
+    <div class="modal-sheet">
+      <button class="modal-close-btn" onclick="closeModal('bookingSuccessModal')">&times;</button>
+      
+      <div class="modal-success-icon-wrap">
+        <i data-lucide="check-circle-2"></i>
+      </div>
+
+      <h3 class="modal-heading">Your Booking Request Has Been Received!</h3>
+      <p class="modal-description" id="modalStatusDescription">
+        Thank you, <strong id="modalCustomerName">Customer</strong>! Your travel details have been submitted successfully. Our team will discuss the final fare, vehicle availability, and payment details with you directly through WhatsApp.
+      </p>
+
+      <div class="modal-ticket-receipt">
+        <div class="ticket-row">
+          <span>Reference ID:</span>
+          <strong id="modalTicketId">YZG-0000</strong>
+        </div>
+        <div class="ticket-row">
+          <span>Route:</span>
+          <strong id="modalTicketRoute">-</strong>
+        </div>
+        <div class="ticket-row">
+          <span>Date &amp; Time:</span>
+          <strong id="modalTicketDateTime">-</strong>
+        </div>
+        <div class="ticket-row">
+          <span>Vehicle Preference:</span>
+          <strong id="modalTicketVehicle">-</strong>
+        </div>
+        <div class="ticket-row">
+          <span>Journey &amp; Passengers:</span>
+          <strong id="modalTicketMode">-</strong>
+        </div>
+      </div>
+
+      <p class="modal-pending-notice">
+        <strong>Important:</strong> Your booking is not confirmed until our team confirms availability and the booking directly.
+      </p>
+
+      <div class="modal-actions-col">
+        <a id="modalWhatsAppDispatchLink" href="#" target="_blank" rel="noopener" class="btn btn-whatsapp-pill btn-block" onclick="handleWhatsAppLinkClick(event)">
+          <i data-lucide="message-circle"></i> Discuss Fare on WhatsApp
+        </a>
+        <div id="waFallbackNotice" class="booking-error-banner" style="display: none;"></div>
+        <button class="btn btn-dark-pill btn-block" onclick="window.print()">
+          <i data-lucide="printer"></i> Print / Save Enquiry Summary
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Video Showcase Modal -->
+  <div class="modal-backdrop" id="videoModal" style="display: none;">
+    <div class="modal-sheet video-modal-sheet">
+      <button class="modal-close-btn" onclick="closeModal('videoModal')">&times;</button>
+      <h3 class="modal-heading">Experience the YazhGo Difference</h3>
+      <p class="modal-description">Watch how we ensure safe, sanitized, and punctual outstation taxi rides.</p>
+      <div class="video-preview-box">
+        <img src="images/sunset-drive.jpg" alt="Video Demonstration Preview" class="video-mock-img">
+        <div class="video-play-overlay" onclick="showToast('Video preview loaded — live streaming coming soon!', 'info')">
+          <i data-lucide="play-circle"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="toast-stack-container"></div>
+
+  <!-- Runtime Config, Shared Vehicles & Main JavaScript -->
+  <script src="env-config.js?v=20261215b"></script>
+  <script src="shared/vehicles.js?v=20261215b"></script>
+  <script src="script.js?v=20261215b"></script>
+</body>
+</html>

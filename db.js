@@ -1,6 +1,7 @@
 /* ==========================================================================
    YAZHGO TAXI — POSTGRESQL DATABASE LAYER (pg)
    Compatible with Supabase, Neon, and Render Managed PostgreSQL.
+   Preserves existing booking records while supporting enquiry-only workflow.
    ========================================================================== */
 
 const { Pool } = require('pg');
@@ -44,6 +45,23 @@ async function initDatabase() {
   const schemaPath = path.join(__dirname, 'schema.sql');
   const schemaSql = fs.readFileSync(schemaPath, 'utf-8');
   await p.query(schemaSql);
+
+  // Non-destructive migration for existing deployments to preserve existing records
+  const migrations = [
+    'ALTER TABLE bookings ADD COLUMN IF NOT EXISTS additional_requirements TEXT',
+    'ALTER TABLE bookings ALTER COLUMN distance_km DROP NOT NULL',
+    'ALTER TABLE bookings ALTER COLUMN applied_rate DROP NOT NULL',
+    'ALTER TABLE bookings ALTER COLUMN billable_km DROP NOT NULL',
+    'ALTER TABLE bookings ALTER COLUMN total_fare DROP NOT NULL'
+  ];
+  for (const stmt of migrations) {
+    try {
+      await p.query(stmt);
+    } catch {
+      // Ignore if legacy columns do not exist on fresh schema
+    }
+  }
+
   dbInitialized = true;
   console.log('[DB] PostgreSQL schema verified.');
 }
@@ -67,13 +85,11 @@ async function createBooking(record) {
     INSERT INTO bookings (
       booking_id, customer_name, phone, pickup, drop_location,
       trip_category, trip_mode, vehicle_key, vehicle_name, passengers,
-      pickup_date, pickup_time, return_date, distance_km, applied_rate,
-      billable_km, total_fare, status, telegram_notified
+      pickup_date, pickup_time, return_date, distance_km, additional_requirements, status
     ) VALUES (
       $1, $2, $3, $4, $5,
       $6, $7, $8, $9, $10,
-      $11, $12, $13, $14, $15,
-      $16, $17, $18, $19
+      $11, $12, $13, $14, $15, $16
     )
     RETURNING *;
   `;
@@ -91,24 +107,13 @@ async function createBooking(record) {
     record.pickupDate,
     record.pickupTime,
     record.returnDate || null,
-    record.distanceKm,
-    record.appliedRate,
-    record.billableKm,
-    record.totalFare,
-    record.status || 'Pending',
-    Boolean(record.telegramNotified)
+    record.distanceKm || null,
+    record.additionalRequirements || null,
+    record.status || 'Pending'
   ];
 
   const result = await p.query(sql, values);
   return mapRowToBooking(result.rows[0]);
-}
-
-async function markTelegramNotified(bookingId, notified) {
-  const p = getPool();
-  await p.query(
-    'UPDATE bookings SET telegram_notified = $1, updated_at = NOW() WHERE booking_id = $2',
-    [Boolean(notified), bookingId]
-  );
 }
 
 async function listBookings({ search, status, vehicle, date, limit = 100, offset = 0 } = {}) {
@@ -158,8 +163,7 @@ async function listBookings({ search, status, vehicle, date, limit = 100, offset
       COUNT(*) FILTER (WHERE status = 'Pending')::int AS pending,
       COUNT(*) FILTER (WHERE status = 'Confirmed')::int AS confirmed,
       COUNT(*) FILTER (WHERE status = 'Completed')::int AS completed,
-      COUNT(*) FILTER (WHERE status = 'Cancelled')::int AS cancelled,
-      COALESCE(SUM(total_fare) FILTER (WHERE status != 'Cancelled'), 0)::bigint AS revenue
+      COUNT(*) FILTER (WHERE status = 'Cancelled')::int AS cancelled
     FROM bookings
   `);
 
@@ -214,12 +218,9 @@ function mapRowToBooking(row) {
     pickupDate: formatDate(row.pickup_date),
     pickupTime: row.pickup_time,
     returnDate: formatDate(row.return_date),
-    distanceKm: Number(row.distance_km),
-    appliedRate: Number(row.applied_rate),
-    billableKm: Number(row.billable_km),
-    totalFare: Number(row.total_fare),
+    distanceKm: row.distance_km ? Number(row.distance_km) : null,
+    additionalRequirements: row.additional_requirements || '',
     status: row.status,
-    telegramNotified: Boolean(row.telegram_notified),
     createdAt: row.created_at,
     updatedAt: row.updated_at
   };
@@ -229,7 +230,6 @@ module.exports = {
   initDatabase,
   checkHealth,
   createBooking,
-  markTelegramNotified,
   listBookings,
   getBookingById,
   updateBookingStatus,

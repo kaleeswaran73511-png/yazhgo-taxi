@@ -1,9 +1,9 @@
 /* ==========================================================================
-   YAZHGO TAXI — CLIENT-SIDE BOOKING ENGINE
-   - Uses shared/pricing.js (window.YAZHGO_PRICING) as single source of truth
+   YAZHGO TAXI — CLIENT-SIDE BOOKING ENQUIRY ENGINE
+   - Uses shared/vehicles.js (window.YAZHGO_VEHICLES) for vehicle metadata
    - Uses runtime env-config.js (window.__YAZHGO_CONFIG__) for API_BASE_URL
    - India (Asia/Kolkata) local date handling
-   - Strict validation, duplicate submission guard, and honest API errors
+   - Collects booking enquiries & opens WhatsApp to discuss fare directly
    ========================================================================== */
 
 const RUNTIME_CONFIG = window.__YAZHGO_CONFIG__ || {};
@@ -15,7 +15,7 @@ const API_BASE_URL = (
 ).replace(/\/+$/, '');
 
 const BUSINESS_WHATSAPP = RUNTIME_CONFIG.WHATSAPP_NUMBER || '919489038346';
-const PRICING = window.YAZHGO_PRICING;
+const VEHICLES_META = window.YAZHGO_VEHICLES;
 
 // Application State
 const appState = {
@@ -30,7 +30,6 @@ document.addEventListener('DOMContentLoaded', () => {
   initDateDefaultsIST();
   initMobileMenuEvents();
   initDateListeners();
-  calculateFareEstimate();
 });
 
 function initLucide() {
@@ -135,10 +134,8 @@ function switchCategory(cat) {
   const dropInput = document.getElementById('dropInput');
   const dropQuickTags = document.getElementById('dropQuickTags');
   const vehicleSelect = document.getElementById('vehicleSelect');
-  const distanceInput = document.getElementById('distanceInput');
 
   if (cat === 'local') {
-    // Reset round-trip state when switching to local
     appState.tripMode = 'one-way';
     const oneWayRadio = document.querySelector('input[name="tripMode"][value="one-way"]');
     if (oneWayRadio) oneWayRadio.checked = true;
@@ -151,9 +148,6 @@ function switchCategory(cat) {
 
     if (pickupInput) pickupInput.placeholder = 'Enter pickup area / street (e.g. T. Nagar)';
     if (dropInput) dropInput.placeholder = 'Enter local destination (e.g. OMR, Marina)';
-    if (distanceInput && (!distanceInput.value || Number(distanceInput.value) > 80)) {
-      distanceInput.value = '25';
-    }
     if (dropQuickTags) {
       dropQuickTags.innerHTML = `
         <button type="button" class="pill-tag" onclick="setDrop('Marina Beach')">Marina Beach</button>
@@ -186,8 +180,6 @@ function switchCategory(cat) {
       `;
     }
   }
-
-  calculateFareEstimate();
 }
 
 function updateTripMode() {
@@ -217,8 +209,6 @@ function updateTripMode() {
       returnInput.value = '';
     }
   }
-
-  calculateFareEstimate();
 }
 
 // ---------- Quick Location & Destination Fillers ----------
@@ -243,99 +233,18 @@ function setQuickRoute(pickup, drop) {
   setPickup(pickup);
   setDrop(drop);
 
-  const approxDistances = {
-    Pondicherry: 150,
-    Bangalore: 350,
-    Ooty: 90,
-    Madurai: 460,
-    Rameswaram: 175,
-    Vellore: 140
-  };
-  const matchedKey = Object.keys(approxDistances).find((k) => drop.includes(k));
-  const distInput = document.getElementById('distanceInput');
-  if (distInput && matchedKey) {
-    distInput.value = String(approxDistances[matchedKey]);
-    const helper = document.getElementById('distanceHelperText');
-    if (helper) {
-      helper.textContent = `Approximate route distance (${approxDistances[matchedKey]} km) pre-filled — adjust if your pickup/drop differs.`;
-    }
-  }
-
   const bookSec = document.getElementById('book');
   if (bookSec) bookSec.scrollIntoView({ behavior: 'smooth' });
-  calculateFareEstimate();
+  showToast(`Route selected: ${pickup} → ${drop}. Enter your contact details to enquire.`, 'info');
 }
 
-function selectDestination(city, approxKm) {
+function selectDestination(city) {
   switchCategory('outstation');
   setDrop(city);
 
-  const distInput = document.getElementById('distanceInput');
-  if (distInput && approxKm) {
-    distInput.value = String(approxKm);
-    const helper = document.getElementById('distanceHelperText');
-    if (helper) {
-      helper.textContent = `Approximate route distance (${approxKm} km from Chennai) pre-filled — update km for your exact pickup city.`;
-    }
-  }
-
-  calculateFareEstimate();
   const bookSec = document.getElementById('book');
   if (bookSec) bookSec.scrollIntoView({ behavior: 'smooth' });
-  showToast(`Destination set to ${city}. Verify pickup & distance to confirm.`, 'info');
-}
-
-// ---------- Optional Live Route Distance Lookup ----------
-async function calculateRouteDistance() {
-  const pickup = document.getElementById('pickupInput')?.value.trim();
-  const drop = document.getElementById('dropInput')?.value.trim();
-  const helper = document.getElementById('distanceHelperText');
-  const btn = document.getElementById('calcRouteBtn');
-
-  if (!pickup || !drop) {
-    showToast('Enter both pickup and drop locations first.', 'error');
-    return;
-  }
-
-  if (btn) {
-    btn.disabled = true;
-    btn.textContent = 'Checking...';
-  }
-
-  try {
-    const res = await fetch(`${API_BASE_URL}/api/distance`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ pickup, drop })
-    });
-    const data = await res.json();
-
-    if (res.ok && data.available && data.distanceKm) {
-      const distInput = document.getElementById('distanceInput');
-      if (distInput) distInput.value = String(data.distanceKm);
-      if (helper) {
-        helper.textContent = `Estimated route distance: ${data.distanceKm} km${data.durationText ? ` (${data.durationText})` : ''}.`;
-      }
-      calculateFareEstimate();
-      showToast(`Route distance updated: ${data.distanceKm} km`, 'success');
-    } else {
-      if (helper) {
-        helper.textContent = data.message || 'Live route service unavailable. Please enter your estimated distance in km.';
-      }
-      showToast(data.message || 'Live route service unavailable — please enter km manually.', 'info');
-    }
-  } catch {
-    if (helper) {
-      helper.textContent = 'Could not reach route distance service. Please enter your estimated distance in km.';
-    }
-    showToast('Distance service unavailable — please enter km manually.', 'info');
-  } finally {
-    if (btn) {
-      btn.disabled = false;
-      btn.innerHTML = `<i data-lucide="compass"></i> Check Route`;
-      initLucide();
-    }
-  }
+  showToast(`Destination set to ${city}. Enter pickup & contact details to enquire.`, 'info');
 }
 
 // ---------- Passenger & Vehicle Selection ----------
@@ -346,9 +255,8 @@ function onPassengerChange() {
   if (pax >= 5 && vSelect && vSelect.value === 'sedan') {
     vSelect.value = 'suv';
     appState.selectedVehicle = 'suv';
-    showToast('Switched to SUV for 5–7 passengers.', 'info');
+    showToast('Switched vehicle preference to SUV for 5–7 passengers.', 'info');
   }
-  calculateFareEstimate();
 }
 
 function onVehicleSelectChange() {
@@ -356,20 +264,18 @@ function onVehicleSelectChange() {
   if (vSelect) {
     appState.selectedVehicle = vSelect.value;
   }
-  calculateFareEstimate();
 }
 
 function selectFleetAndScroll(vehType) {
   const vSelect = document.getElementById('vehicleSelect');
-  if (vSelect && PRICING.VEHICLES[vehType]) {
+  if (vSelect && VEHICLES_META.VEHICLES[vehType]) {
     vSelect.value = vehType;
     appState.selectedVehicle = vehType;
   }
 
   const bookSec = document.getElementById('book');
   if (bookSec) bookSec.scrollIntoView({ behavior: 'smooth' });
-  calculateFareEstimate();
-  showToast(`Selected ${PRICING.VEHICLES[vehType].shortName}. Complete trip details to book.`, 'success');
+  showToast(`Selected ${VEHICLES_META.VEHICLES[vehType].shortName}. Complete your enquiry details below.`, 'success');
 }
 
 function scrollToBookingOutstation() {
@@ -378,50 +284,7 @@ function scrollToBookingOutstation() {
   if (bookSec) bookSec.scrollIntoView({ behavior: 'smooth' });
 }
 
-// ---------- Fare Estimate Engine (Uses Shared Central Pricing) ----------
-function calculateFareEstimate() {
-  const distanceVal = document.getElementById('distanceInput')?.value;
-  const result = PRICING.calculateFare({
-    vehicle: appState.selectedVehicle,
-    tripCategory: appState.activeCategory,
-    tripMode: appState.tripMode,
-    distanceKm: distanceVal
-  });
-
-  const fareTitle = document.getElementById('fareTypeTitle');
-  const fareCalc = document.getElementById('fareRateCalc');
-  const fareDisplay = document.getElementById('fareDisplayPrice');
-
-  if (!result.valid) {
-    if (fareTitle) fareTitle.textContent = 'Enter valid trip distance';
-    if (fareCalc) fareCalc.textContent = result.error;
-    if (fareDisplay) fareDisplay.textContent = '—';
-    return result;
-  }
-
-  const modeLabel = result.tripMode === 'round-trip' ? 'Round Trip' : (result.tripCategory === 'local' ? 'Local Ride' : 'One-Way Drop');
-  if (fareTitle) {
-    fareTitle.textContent = `${result.vehicleShortName} • ${modeLabel}`;
-  }
-
-  if (fareCalc) {
-    if (result.tripMode === 'round-trip') {
-      fareCalc.textContent = result.minKmApplied
-        ? `Min. ${result.billableKm} km coverage × ₹${result.appliedRate}/km (Actual: ${result.distanceKm} km)`
-        : `${result.billableKm} km × ₹${result.appliedRate}/km`;
-    } else {
-      fareCalc.textContent = `${result.billableKm} km × ₹${result.appliedRate}/km`;
-    }
-  }
-
-  if (fareDisplay) {
-    fareDisplay.textContent = `₹${result.totalFare.toLocaleString('en-IN')}`;
-  }
-
-  return result;
-}
-
-// ---------- Booking Form Validation & Submission ----------
+// ---------- Booking Enquiry Validation & Submission ----------
 function showBookingError(msg) {
   const banner = document.getElementById('bookingErrorBanner');
   if (banner) {
@@ -445,9 +308,9 @@ function validateBookingInputs() {
   const pickupTime = document.getElementById('pickupTimeInput').value;
   const returnDate = document.getElementById('returnDateInput')?.value || '';
   const passengers = parseInt(document.getElementById('passengerSelect').value, 10);
-  const distance = Number(document.getElementById('distanceInput').value);
   const name = document.getElementById('custName').value.trim();
   const phone = document.getElementById('custPhone').value.trim().replace(/\s+/g, '');
+  const additionalRequirements = document.getElementById('additionalReqs')?.value.trim() || '';
 
   const todayIST = getTodayIST();
 
@@ -466,15 +329,14 @@ function validateBookingInputs() {
     return { ok: false, message: 'Please enter a valid 10-digit Indian mobile number (starting with 6–9).' };
   }
 
-  const fareCheck = PRICING.calculateFare({
+  const selection = VEHICLES_META.validateTripSelection({
     vehicle: appState.selectedVehicle,
     tripCategory: appState.activeCategory,
-    tripMode: appState.tripMode,
-    distanceKm: distance
+    tripMode: appState.tripMode
   });
 
-  if (!fareCheck.valid) {
-    return { ok: false, message: fareCheck.error };
+  if (!selection.valid) {
+    return { ok: false, message: selection.error };
   }
 
   return {
@@ -484,16 +346,16 @@ function validateBookingInputs() {
       phone,
       pickup,
       drop,
-      tripType: appState.activeCategory,
-      tripMode: fareCheck.tripMode,
+      tripType: selection.tripCategory,
+      tripMode: selection.tripMode,
       pickupDate,
       pickupTime,
-      returnDate: fareCheck.tripMode === 'round-trip' ? returnDate : '',
+      returnDate: selection.tripMode === 'round-trip' ? returnDate : '',
       passengers,
-      vehicle: fareCheck.vehicleKey,
-      distance: fareCheck.distanceKm
+      vehicle: selection.vehicleKey,
+      additionalRequirements
     },
-    fareCheck
+    selection
   };
 }
 
@@ -513,7 +375,7 @@ async function handleBookingSubmit(event) {
   appState.isSubmitting = true;
   if (submitBtn) {
     submitBtn.disabled = true;
-    submitBtn.innerHTML = `<span>Saving Booking...</span> <i data-lucide="loader-2"></i>`;
+    submitBtn.innerHTML = `<span>Submitting Enquiry...</span> <i data-lucide="loader-2"></i>`;
     initLucide();
   }
 
@@ -527,13 +389,14 @@ async function handleBookingSubmit(event) {
     const data = await response.json().catch(() => null);
 
     if (!response.ok || !data || !data.success || !data.booking) {
-      const errMsg = (data && data.message) || `Booking failed (HTTP ${response.status}). Please retry or book via WhatsApp.`;
+      const errMsg = (data && data.message) || `Unable to submit enquiry (HTTP ${response.status}). Please retry or contact us on WhatsApp.`;
       showBookingError(errMsg);
       showToast(errMsg, 'error');
       return;
     }
 
     const booking = data.booking;
+    const journeyLabel = booking.tripMode === 'round-trip' ? 'Round Trip' : (booking.tripCategory === 'local' ? 'Local Ride' : 'One Way');
 
     document.getElementById('modalCustomerName').textContent = booking.customerName;
     document.getElementById('modalTicketId').textContent = booking.bookingId;
@@ -542,78 +405,108 @@ async function handleBookingSubmit(event) {
       `${booking.pickupDate} at ${booking.pickupTime}${booking.returnDate ? ` (Return: ${booking.returnDate})` : ''}`;
     document.getElementById('modalTicketVehicle').textContent = booking.vehicleName;
     document.getElementById('modalTicketMode').textContent =
-      `${booking.tripMode === 'round-trip' ? 'Round Trip' : 'One-Way Drop'} • ${booking.billableKm} km billable`;
-    document.getElementById('modalTicketFare').textContent =
-      `₹${Number(booking.totalFare).toLocaleString('en-IN')} (₹${booking.appliedRate}/km)`;
+      `${journeyLabel} • ${booking.passengers} Passenger${booking.passengers > 1 ? 's' : ''}`;
 
-    const statusDesc = document.getElementById('modalStatusDescription');
-    if (statusDesc) {
-      statusDesc.innerHTML = data.telegramNotified
-        ? `Thank you, <strong>${escapeHtml(booking.customerName)}</strong>! Your booking is saved and our dispatch team has been notified on Telegram.`
-        : `Thank you, <strong>${escapeHtml(booking.customerName)}</strong>! Your booking is saved (ID: <strong>${escapeHtml(booking.bookingId)}</strong>). Automated Telegram alert could not be delivered right now — you can also send details via WhatsApp below.`;
-    }
-
-    const waMsg = buildWhatsAppMessage({
+    const waUrl = buildWhatsAppUrl({
       bookingId: booking.bookingId,
       name: booking.customerName,
       phone: booking.phone,
       pickup: booking.pickup,
       drop: booking.drop,
-      tripMode: booking.tripMode,
-      tripCategory: booking.tripCategory,
       pickupDate: booking.pickupDate,
       pickupTime: booking.pickupTime,
       returnDate: booking.returnDate,
+      tripMode: booking.tripMode,
       vehicleName: booking.vehicleName,
-      distanceKm: booking.distanceKm,
-      billableKm: booking.billableKm,
-      appliedRate: booking.appliedRate,
-      totalFare: booking.totalFare
+      passengers: booking.passengers,
+      additionalRequirements: booking.additionalRequirements
     });
 
     const waBtn = document.getElementById('modalWhatsAppDispatchLink');
+    const waFallback = document.getElementById('waFallbackNotice');
+    if (waFallback) waFallback.style.display = 'none';
     if (waBtn) {
-      waBtn.href = `https://wa.me/${BUSINESS_WHATSAPP}?text=${encodeURIComponent(waMsg)}`;
+      waBtn.href = waUrl;
     }
 
     openModal('bookingSuccessModal');
-    showToast('Booking confirmed and saved!', 'success');
+    showToast('Booking enquiry saved! Click "Discuss Fare on WhatsApp" to continue.', 'success');
   } catch (err) {
-    console.error('Booking submission error:', err);
-    const offlineMsg = 'Unable to connect to the booking server right now. Please check your connection and retry, or use Book via WhatsApp.';
+    console.error('Booking enquiry submission error:', err);
+    const offlineMsg = 'Unable to connect to the booking server right now. Please check your connection and retry, or click "Discuss Fare on WhatsApp".';
     showBookingError(offlineMsg);
     showToast(offlineMsg, 'error');
   } finally {
     appState.isSubmitting = false;
     if (submitBtn) {
       submitBtn.disabled = false;
-      submitBtn.innerHTML = `<span>Confirm Booking</span> <i data-lucide="arrow-right"></i>`;
+      submitBtn.innerHTML = `<span>Submit Booking Enquiry</span> <i data-lucide="arrow-right"></i>`;
       initLucide();
     }
   }
 }
 
 function buildWhatsAppMessage(details) {
+  const journeyLabel = details.tripMode === 'round-trip' ? 'Round Trip' : 'One Way';
   const lines = [
-    '*YazhGo Taxi — Booking Request*',
-    details.bookingId ? `Booking ID: ${details.bookingId}` : null,
-    `Customer: ${details.name}`,
-    `Phone: ${details.phone}`,
-    `Trip: ${String(details.tripCategory || '').toUpperCase()} (${details.tripMode})`,
-    `Pickup: ${details.pickup}`,
-    `Drop: ${details.drop}`,
-    `Pickup Date/Time: ${details.pickupDate} at ${details.pickupTime}`,
+    'Hello YazhGo Taxi,',
+    '',
+    'I would like to enquire about a taxi booking.',
+    '',
+    details.bookingId ? `Reference ID: ${details.bookingId}` : null,
+    `Customer Name: ${details.name}`,
+    `Mobile Number: ${details.phone}`,
+    `Pickup Location: ${details.pickup}`,
+    `Drop Location: ${details.drop}`,
+    `Travel Date: ${details.pickupDate}`,
     details.returnDate ? `Return Date: ${details.returnDate}` : null,
-    `Vehicle: ${details.vehicleName}`,
-    `Distance: ${details.distanceKm} km (Billable: ${details.billableKm} km)`,
-    `Rate: ₹${details.appliedRate}/km`,
-    `Estimated Total Fare: ₹${Number(details.totalFare).toLocaleString('en-IN')}`
-  ].filter(Boolean);
+    `Pickup Time: ${details.pickupTime}`,
+    `Journey Type: ${journeyLabel}`,
+    `Vehicle Preference: ${details.vehicleName}`,
+    `Passengers: ${details.passengers}`,
+    `Additional Requirements: ${details.additionalRequirements || 'None'}`,
+    '',
+    'Please confirm vehicle availability and discuss the final fare and booking details.',
+    '',
+    'Thank you.'
+  ].filter((line) => line !== null);
 
   return lines.join('\n');
 }
 
-// ---------- WhatsApp Direct Handoff (Validated & Honest) ----------
+function buildWhatsAppUrl(details) {
+  const msg = buildWhatsAppMessage(details);
+  return `https://wa.me/${BUSINESS_WHATSAPP}?text=${encodeURIComponent(msg)}`;
+}
+
+function openWhatsAppSafely(url) {
+  const win = window.open(url, '_blank', 'noopener');
+  if (!win) {
+    const msg = `Could not open WhatsApp automatically (popup blocked). Please message us directly on WhatsApp at +${BUSINESS_WHATSAPP}.`;
+    const waFallback = document.getElementById('waFallbackNotice');
+    if (waFallback) {
+      waFallback.textContent = msg;
+      waFallback.style.display = 'block';
+    }
+    showBookingError(msg);
+    showToast(msg, 'error');
+    return false;
+  }
+  return true;
+}
+
+function handleWhatsAppLinkClick(event) {
+  const href = event.currentTarget?.href;
+  if (!href || href === '#') {
+    event.preventDefault();
+    return;
+  }
+  event.preventDefault();
+  showToast('Opening WhatsApp to discuss your fare...', 'info');
+  openWhatsAppSafely(href);
+}
+
+// ---------- Direct WhatsApp Enquiry Button (Validated, No Automatic Fare) ----------
 function bookViaWhatsAppInstant() {
   clearBookingError();
   const validation = validateBookingInputs();
@@ -624,26 +517,23 @@ function bookViaWhatsAppInstant() {
   }
 
   const p = validation.payload;
-  const f = validation.fareCheck;
-  const msg = buildWhatsAppMessage({
+  const s = validation.selection;
+  const url = buildWhatsAppUrl({
     name: p.name,
     phone: p.phone,
     pickup: p.pickup,
     drop: p.drop,
-    tripMode: f.tripMode,
-    tripCategory: f.tripCategory,
     pickupDate: p.pickupDate,
     pickupTime: p.pickupTime,
     returnDate: p.returnDate,
-    vehicleName: f.vehicleName,
-    distanceKm: f.distanceKm,
-    billableKm: f.billableKm,
-    appliedRate: f.appliedRate,
-    totalFare: f.totalFare
+    tripMode: s.tripMode,
+    vehicleName: s.vehicleName,
+    passengers: p.passengers,
+    additionalRequirements: p.additionalRequirements
   });
 
-  showToast('Opening WhatsApp with your booking details...', 'info');
-  window.open(`https://wa.me/${BUSINESS_WHATSAPP}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+  showToast('Opening WhatsApp with your booking enquiry...', 'info');
+  openWhatsAppSafely(url);
 }
 
 // ---------- Contact Form (Honest WhatsApp Handoff) ----------
@@ -659,14 +549,16 @@ function handleContactSubmit(event) {
   }
 
   const waContactMsg =
-    `*Customer Enquiry — YazhGo Taxi*\n` +
+    `Hello YazhGo Taxi,\n\n` +
+    `Customer Enquiry:\n` +
     `Name: ${name}\n` +
     `Contact: ${contact}\n` +
     `Message: ${message}`;
 
   showToast('Opening WhatsApp to send your enquiry...', 'info');
-  window.open(`https://wa.me/${BUSINESS_WHATSAPP}?text=${encodeURIComponent(waContactMsg)}`, '_blank', 'noopener');
-  event.target.reset();
+  if (openWhatsAppSafely(`https://wa.me/${BUSINESS_WHATSAPP}?text=${encodeURIComponent(waContactMsg)}`)) {
+    event.target.reset();
+  }
 }
 
 // ---------- Modal & Toast Utilities ----------
