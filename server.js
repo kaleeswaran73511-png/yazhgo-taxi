@@ -35,34 +35,70 @@ app.use((req, res, next) => {
 app.use(express.json({ limit: '50kb' }));
 
 // ---------- CORS Configuration ----------
+const DEFAULT_PROD_ORIGINS = [
+  'https://yazhgo-taxi.vercel.app',
+  'https://kaleeswaran73511-png.github.io'
+];
+
+const DEFAULT_DEV_ORIGINS = [
+  'http://localhost:3000',
+  'http://127.0.0.1:3000',
+  'http://localhost:5173',
+  'http://127.0.0.1:5173',
+  'http://localhost:5500',
+  'http://127.0.0.1:5500'
+];
+
 function getAllowedOrigins() {
   const raw = process.env.ALLOWED_ORIGIN || '';
-  return raw
+  const parsed = raw
     .split(',')
     .map((s) => s.trim().replace(/\/+$/, ''))
-    .filter(Boolean);
+    .filter((s) => s && s !== '*');
+
+  if (parsed.length > 0) {
+    return parsed;
+  }
+  return IS_PROD ? DEFAULT_PROD_ORIGINS : DEFAULT_DEV_ORIGINS;
+}
+
+function isOriginAllowed(origin, allowedOrigins) {
+  if (!origin) return true;
+  const normalized = origin.trim().replace(/\/+$/, '');
+  return allowedOrigins.includes(normalized);
 }
 
 app.use((req, res, next) => {
   const origin = req.headers.origin;
   const allowedOrigins = getAllowedOrigins();
+  const originAllowed = isOriginAllowed(origin, allowedOrigins);
 
-  if (origin) {
-    if (allowedOrigins.includes(origin) || (!IS_PROD && allowedOrigins.length === 0)) {
-      res.setHeader('Access-Control-Allow-Origin', origin);
-      res.setHeader('Vary', 'Origin');
-    } else if (allowedOrigins.includes('*') && !IS_PROD) {
-      res.setHeader('Access-Control-Allow-Origin', origin);
-      res.setHeader('Vary', 'Origin');
-    }
+  if (origin && originAllowed) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  } else if (origin) {
+    res.setHeader('Vary', 'Origin');
   }
-
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
 
   if (req.method === 'OPTIONS') {
+    if (origin && !originAllowed) {
+      return res.status(403).json({
+        success: false,
+        message: 'Origin not allowed by CORS policy.'
+      });
+    }
     return res.sendStatus(204);
   }
+
+  if (origin && !originAllowed && req.path.startsWith('/api/')) {
+    return res.status(403).json({
+      success: false,
+      message: 'Origin not allowed by CORS policy.'
+    });
+  }
+
   next();
 });
 
@@ -167,10 +203,20 @@ app.get('/api/vehicles', (req, res) => {
   });
 });
 
+function normalizeIndianPhone(rawPhone) {
+  let digits = String(rawPhone || '').replace(/[^\d]/g, '');
+  if (digits.length === 12 && digits.startsWith('91')) {
+    digits = digits.slice(2);
+  } else if (digits.length === 11 && digits.startsWith('0')) {
+    digits = digits.slice(1);
+  }
+  return digits;
+}
+
 // 3. Create Booking Enquiry (Validates & Saves to PostgreSQL; Fare discussed on WhatsApp)
 app.post('/api/bookings', bookingLimiter, async (req, res) => {
   const customerName = sanitizeText(req.body.name, 120);
-  const phone = sanitizeText(req.body.phone, 15).replace(/\s+/g, '');
+  const phone = normalizeIndianPhone(sanitizeText(req.body.phone, 24));
   const pickup = sanitizeText(req.body.pickup, 255);
   const dropLocation = sanitizeText(req.body.drop, 255);
   const tripCategory = sanitizeText(req.body.tripType || req.body.tripCategory || 'outstation', 32).toLowerCase();
@@ -217,6 +263,12 @@ app.post('/api/bookings', bookingLimiter, async (req, res) => {
 
   if (!selection.valid) {
     errors.push(selection.error);
+  } else if (Number.isInteger(passengers) && passengers >= 1) {
+    const vehicleMeta = vehicles.VEHICLES[selection.vehicleKey];
+    const maxPax = vehicleMeta ? vehicleMeta.maxPassengers : 7;
+    if (passengers > maxPax) {
+      errors.push(`${vehicleMeta.shortName} supports up to ${maxPax} passengers. Please choose SUV or Innova Crysta for ${passengers} passengers.`);
+    }
   }
 
   let effectiveReturnDate = null;

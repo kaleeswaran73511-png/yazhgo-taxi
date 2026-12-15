@@ -13,17 +13,23 @@ let dbInitialized = false;
 
 function getPool() {
   if (pool) return pool;
-  const connectionString = process.env.DATABASE_URL;
+  const connectionString = (process.env.DATABASE_URL || '').trim();
   if (!connectionString) {
-    throw new Error('DATABASE_URL environment variable is not configured.');
+    throw new Error('DATABASE_URL environment variable is not configured. Set DATABASE_URL in Render Environment Variables.');
+  }
+  if (!/^postgres(ql)?:\/\//i.test(connectionString)) {
+    throw new Error('DATABASE_URL must be a valid PostgreSQL connection string (postgresql://...).');
   }
 
+  const sslEnv = String(process.env.DATABASE_SSL || '').trim().toLowerCase();
   const useSSL =
-    process.env.DATABASE_SSL === 'true' ||
-    connectionString.includes('supabase.co') ||
-    connectionString.includes('neon.tech') ||
-    connectionString.includes('render.com') ||
-    process.env.NODE_ENV === 'production';
+    sslEnv === 'false'
+      ? false
+      : sslEnv === 'true' ||
+        connectionString.includes('supabase.co') ||
+        connectionString.includes('neon.tech') ||
+        connectionString.includes('render.com') ||
+        process.env.NODE_ENV === 'production';
 
   pool = new Pool({
     connectionString,
@@ -34,7 +40,7 @@ function getPool() {
   });
 
   pool.on('error', (err) => {
-    console.error('[DB] Unexpected PostgreSQL pool error:', err.message);
+    console.error('[DB] Unexpected PostgreSQL pool error:', err && err.message ? err.message : 'Unknown pool error');
   });
 
   return pool;

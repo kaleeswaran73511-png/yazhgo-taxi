@@ -10,15 +10,18 @@
   <meta property="og:title" content="YazhGo Taxi — Outstation &amp; One-Way Drop Taxi Enquiry">
   <meta property="og:description" content="Submit your travel details and discuss vehicle availability and fare directly with YazhGo Taxi on WhatsApp.">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="images/hero-car.jpg">
+  <meta property="og:image" content="https://yazhgo-taxi.vercel.app/images/hero-sedan-final.webp">
+  <link rel="canonical" href="https://yazhgo-taxi.vercel.app/">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
 
   <!-- Google Fonts: Editorial Luxury Serif + Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Lucide Icons (Pinned Version, Deferred) -->
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
 
   <link rel="stylesheet" href="style.css?v=20261215">
 </head>
@@ -108,18 +111,36 @@
               <a href="#book" class="btn btn-gold-pill">
                 Book a Ride <i data-lucide="arrow-right"></i>
               </a>
-              <button class="btn btn-video-pill" onclick="openVideoModal()">
-                <span class="play-circle"><i data-lucide="play"></i></span>
-                <span>Watch Video</span>
-              </button>
             </div>
           </div>
 
-          <!-- Hero Car Image Graphic -->
+          <!-- Hero Car Arrival Showcase (Pre-rendered 2D Animation + WebP Fallback) -->
           <div class="hero-image-wrapper">
-            <div class="hero-car-frame">
-              <img src="images/hero-car.jpg" alt="Luxury YazhGo Taxi on City Street" class="hero-car-img" loading="eager">
-              <div class="car-license-badge">YAZHGO</div>
+            <div class="hero-car-frame hero-arrival-stage" id="heroArrivalStage">
+              <video
+                id="heroArrivalVideo"
+                class="hero-car-img hero-car-video"
+                width="960"
+                height="540"
+                autoplay
+                muted
+                playsinline
+                preload="auto"
+                poster="images/hero-sedan-final.webp"
+                aria-label="White YazhGo compact sedan with YAZH number plate arriving and stopping"
+              >
+                <source src="images/hero-sedan-arrival.webm" type="video/webm">
+                <source src="images/hero-sedan-arrival.mp4" type="video/mp4">
+              </video>
+              <img
+                id="heroArrivalFallback"
+                src="images/hero-sedan-final.webp"
+                alt="White YazhGo compact sedan taxi with custom YAZH front number plate"
+                class="hero-car-img hero-car-fallback"
+                width="960"
+                height="540"
+                loading="eager"
+              >
             </div>
           </div>
 
@@ -270,7 +291,7 @@
                 </div>
                 <div class="form-group">
                   <label for="custPhone"><i data-lucide="phone"></i> Mobile Number (India)</label>
-                  <input type="tel" id="custPhone" placeholder="10-digit mobile (starts 6-9)" pattern="[6-9][0-9]{9}" maxlength="10" required>
+                  <input type="tel" id="custPhone" placeholder="10-digit mobile or +91 98765 43210" maxlength="16" autocomplete="tel" required>
                 </div>
               </div>
 
@@ -285,8 +306,9 @@
                 <span>Submit your travel enquiry below — our team will confirm availability and discuss the final fare directly on WhatsApp.</span>
               </div>
 
-              <!-- Honest Error Message Container -->
+              <!-- Honest Error & Status Containers -->
               <div class="booking-error-banner" id="bookingErrorBanner" role="alert" style="display: none;"></div>
+              <div class="booking-status-banner" id="bookingStatusBanner" role="status" aria-live="polite" style="display: none;"></div>
 
               <!-- Submit Buttons -->
               <div class="form-submit-row">
@@ -295,6 +317,9 @@
                 </button>
                 <button type="button" class="btn btn-whatsapp-pill btn-block" onclick="bookViaWhatsAppInstant()">
                   <i data-lucide="message-circle"></i> <span>Discuss Fare on WhatsApp</span>
+                </button>
+                <button type="button" class="btn-clear-pill" onclick="resetBookingForm()">
+                  <i data-lucide="rotate-ccw"></i> <span>Clear Form</span>
                 </button>
               </div>
 
@@ -383,7 +408,7 @@
           <!-- Card 1: Sedan -->
           <div class="fleet-item-card">
             <div class="fleet-card-img-wrap">
-              <img src="images/swift.png" alt="Sedan — Toyota Etios, Maruti Swift" class="fleet-car-img" loading="lazy">
+              <img src="images/swift.webp" alt="Sedan — Toyota Etios, Maruti Swift" class="fleet-car-img" width="800" height="461" loading="lazy">
             </div>
             <div class="fleet-card-body">
               <h3 class="fleet-car-name">Sedan</h3>
@@ -401,7 +426,7 @@
           <!-- Card 2: SUV -->
           <div class="fleet-item-card">
             <div class="fleet-card-img-wrap">
-              <img src="images/ertiga.png" alt="SUV — Toyota Innova, Xylo, Marazzo, Ertiga" class="fleet-car-img" loading="lazy">
+              <img src="images/ertiga.webp" alt="SUV — Toyota Innova, Xylo, Marazzo, Ertiga" class="fleet-car-img" width="474" height="316" loading="lazy">
             </div>
             <div class="fleet-card-body">
               <h3 class="fleet-car-name">SUV</h3>
@@ -420,7 +445,7 @@
           <div class="fleet-item-card featured-luxury">
             <div class="fleet-badge-pill">VIP Executive</div>
             <div class="fleet-card-img-wrap">
-              <img src="images/crysta.webp" alt="Toyota Innova Crysta" class="fleet-car-img" loading="lazy">
+              <img src="images/crysta.webp" alt="Toyota Innova Crysta" class="fleet-car-img" width="1920" height="1045" loading="lazy">
             </div>
             <div class="fleet-card-body">
               <h3 class="fleet-car-name">Innova Crysta</h3>
@@ -449,7 +474,7 @@
           
           <!-- Left Scenic Driving Photo Banner -->
           <div class="outstation-photo-banner">
-            <img src="images/outstation-road.jpg" alt="Scenic Highway Outstation Road Trip" class="outstation-bg-img" loading="lazy">
+            <img src="images/outstation-road.webp" alt="Scenic Highway Outstation Road Trip" class="outstation-bg-img" width="1200" height="848" loading="lazy">
             <div class="outstation-photo-overlay">
               <button class="btn btn-dark-pill" onclick="scrollToBookingOutstation()">
                 Plan Your Trip &rarr;
@@ -526,7 +551,7 @@
           <!-- 1. Chennai -->
           <article class="destination-card" onclick="selectDestination('Chennai', 150)">
             <div class="dest-poster-wrap">
-              <img src="images/place-chennai.jpg" alt="Chennai — Marina & Central Drop Taxi" class="dest-poster-img" loading="lazy">
+              <img src="images/place-chennai.webp" alt="Chennai — Marina & Central Drop Taxi" class="dest-poster-img" width="682" height="1024" loading="lazy">
             </div>
             <div class="dest-card-footer">
               <div class="dest-meta">
@@ -542,7 +567,7 @@
           <!-- 2. Coimbatore -->
           <article class="destination-card" onclick="selectDestination('Coimbatore', 510)">
             <div class="dest-poster-wrap">
-              <img src="images/place-coimbatore.jpg" alt="Coimbatore — Outstation & Airport Taxi" class="dest-poster-img" loading="lazy">
+              <img src="images/place-coimbatore.webp" alt="Coimbatore — Outstation & Airport Taxi" class="dest-poster-img" width="682" height="1024" loading="lazy">
             </div>
             <div class="dest-card-footer">
               <div class="dest-meta">
@@ -558,7 +583,7 @@
           <!-- 3. Ooty -->
           <article class="destination-card" onclick="selectDestination('Ooty', 560)">
             <div class="dest-poster-wrap">
-              <img src="images/place-ooty.jpg" alt="Ooty The Nilgiris — Hill Station Cab" class="dest-poster-img" loading="lazy">
+              <img src="images/place-ooty.webp" alt="Ooty The Nilgiris — Hill Station Cab" class="dest-poster-img" width="682" height="1024" loading="lazy">
             </div>
             <div class="dest-card-footer">
               <div class="dest-meta">
@@ -574,7 +599,7 @@
           <!-- 4. Madurai -->
           <article class="destination-card" onclick="selectDestination('Madurai', 460)">
             <div class="dest-poster-wrap">
-              <img src="images/place-madurai.jpg" alt="Madurai — Temple City Drop Taxi" class="dest-poster-img" loading="lazy">
+              <img src="images/place-madurai.webp" alt="Madurai — Temple City Drop Taxi" class="dest-poster-img" width="682" height="1024" loading="lazy">
             </div>
             <div class="dest-card-footer">
               <div class="dest-meta">
@@ -590,7 +615,7 @@
           <!-- 5. Thanjavur -->
           <article class="destination-card" onclick="selectDestination('Thanjavur', 340)">
             <div class="dest-poster-wrap">
-              <img src="images/place-thanjavur.jpg" alt="Thanjavur — Brihadeeswarar Temple Taxi" class="dest-poster-img" loading="lazy">
+              <img src="images/place-thanjavur.webp" alt="Thanjavur — Brihadeeswarar Temple Taxi" class="dest-poster-img" width="682" height="1024" loading="lazy">
             </div>
             <div class="dest-card-footer">
               <div class="dest-meta">
@@ -606,7 +631,7 @@
           <!-- 6. Tiruchirappalli -->
           <article class="destination-card" onclick="selectDestination('Tiruchirappalli', 330)">
             <div class="dest-poster-wrap">
-              <img src="images/place-trichy.jpg" alt="Tiruchirappalli — Rockfort & Srirangam Cab" class="dest-poster-img" loading="lazy">
+              <img src="images/place-trichy.webp" alt="Tiruchirappalli — Rockfort & Srirangam Cab" class="dest-poster-img" width="682" height="1024" loading="lazy">
             </div>
             <div class="dest-card-footer">
               <div class="dest-meta">
@@ -622,7 +647,7 @@
           <!-- 7. Rameswaram -->
           <article class="destination-card" onclick="selectDestination('Rameswaram', 560)">
             <div class="dest-poster-wrap">
-              <img src="images/place-rameswaram.jpg" alt="Rameswaram — Pilgrimage & Pamban Bridge Taxi" class="dest-poster-img" loading="lazy">
+              <img src="images/place-rameswaram.webp" alt="Rameswaram — Pilgrimage & Pamban Bridge Taxi" class="dest-poster-img" width="682" height="1024" loading="lazy">
             </div>
             <div class="dest-card-footer">
               <div class="dest-meta">
@@ -638,7 +663,7 @@
           <!-- 8. Kanyakumari -->
           <article class="destination-card" onclick="selectDestination('Kanyakumari', 705)">
             <div class="dest-poster-wrap">
-              <img src="images/place-kanyakumari.jpg" alt="Kanyakumari — Sunrise & Triveni Sangam Taxi" class="dest-poster-img" loading="lazy">
+              <img src="images/place-kanyakumari.webp" alt="Kanyakumari — Sunrise & Triveni Sangam Taxi" class="dest-poster-img" width="682" height="1024" loading="lazy">
             </div>
             <div class="dest-card-footer">
               <div class="dest-meta">
@@ -708,7 +733,7 @@
           <!-- Right Arched Highway Image -->
           <div class="about-right-pane">
             <div class="arched-window-wrapper">
-              <img src="images/sunset-drive.jpg" alt="Ride Better, Live Better Sunset Drive" class="arched-img" loading="lazy">
+              <img src="images/sunset-drive.webp" alt="Ride Better, Live Better Sunset Drive" class="arched-img" width="1000" height="667" loading="lazy">
               <div class="cursive-badge">
                 <span>Ride Better, Live Better</span>
               </div>
@@ -818,13 +843,12 @@
             <span class="brand-title">Yazh<span class="gold-text">Go</span> Taxi</span>
           </div>
           <p class="footer-desc">
-            Your trusted chauffeur and drop taxi network across South India. Guaranteed transparent per-km billing, sanitized AC vehicles, and 24/7 dedicated customer care.
+            Your trusted chauffeur and drop taxi network across South India. Transparent WhatsApp fare quotes, sanitized AC vehicles, and 24/7 dedicated customer care.
           </p>
           <div class="footer-social-row">
-            <a href="#" aria-label="Facebook"><i data-lucide="facebook"></i></a>
-            <a href="#" aria-label="Instagram"><i data-lucide="instagram"></i></a>
-            <a href="#" aria-label="Twitter"><i data-lucide="twitter"></i></a>
-            <a href="https://wa.me/919489038346" aria-label="WhatsApp"><i data-lucide="message-circle"></i></a>
+            <a href="https://wa.me/919489038346" target="_blank" rel="noopener" aria-label="WhatsApp"><i data-lucide="message-circle"></i></a>
+            <a href="tel:+919489038346" aria-label="Call YazhGo Taxi"><i data-lucide="phone"></i></a>
+            <a href="mailto:bookings@yazhgo.com" aria-label="Email YazhGo Taxi"><i data-lucide="mail"></i></a>
           </div>
         </div>
 
@@ -869,9 +893,8 @@
       <div class="footer-bottom-bar">
         <p>&copy; 2026 YazhGo Taxi Service. All rights reserved.</p>
         <div class="footer-legal-links">
-          <a href="#">Privacy Policy</a>
-          <a href="#">Terms of Service</a>
-          <a href="#">Tariff Policy</a>
+          <a href="#privacyModal" onclick="event.preventDefault(); openModal('privacyModal');">Privacy Policy</a>
+          <a href="#termsModal" onclick="event.preventDefault(); openModal('termsModal');">Terms of Service</a>
         </div>
       </div>
 
@@ -936,7 +959,7 @@
       </p>
 
       <div class="modal-actions-col">
-        <a id="modalWhatsAppDispatchLink" href="#" target="_blank" rel="noopener" class="btn btn-whatsapp-pill btn-block" onclick="handleWhatsAppLinkClick(event)">
+        <a id="modalWhatsAppDispatchLink" href="https://wa.me/919489038346" target="_blank" rel="noopener" class="btn btn-whatsapp-pill btn-block" onclick="handleWhatsAppLinkClick(event)">
           <i data-lucide="message-circle"></i> Discuss Fare on WhatsApp
         </a>
         <div id="waFallbackNotice" class="booking-error-banner" style="display: none;"></div>
@@ -947,18 +970,31 @@
     </div>
   </div>
 
-  <!-- 2. Video Showcase Modal -->
-  <div class="modal-backdrop" id="videoModal" style="display: none;">
-    <div class="modal-sheet video-modal-sheet">
-      <button class="modal-close-btn" onclick="closeModal('videoModal')">&times;</button>
-      <h3 class="modal-heading">Experience the YazhGo Difference</h3>
-      <p class="modal-description">Watch how we ensure safe, sanitized, and punctual outstation taxi rides.</p>
-      <div class="video-preview-box">
-        <img src="images/sunset-drive.jpg" alt="Video Demonstration Preview" class="video-mock-img">
-        <div class="video-play-overlay" onclick="showToast('Video preview loaded — live streaming coming soon!', 'info')">
-          <i data-lucide="play-circle"></i>
-        </div>
-      </div>
+  <!-- 2. Privacy Policy Modal -->
+  <div class="modal-backdrop" id="privacyModal" style="display: none;">
+    <div class="modal-sheet">
+      <button class="modal-close-btn" onclick="closeModal('privacyModal')">&times;</button>
+      <h3 class="modal-heading">Privacy Policy</h3>
+      <p class="modal-description">
+        YazhGo Taxi collects your name, mobile number, pickup/drop locations, travel date/time, vehicle preference, and passenger count solely to coordinate your cab enquiry and respond via phone or WhatsApp.
+      </p>
+      <p class="modal-description">
+        We do not sell or share your personal contact details with third-party marketers. For data removal requests, contact <a href="mailto:bookings@yazhgo.com">bookings@yazhgo.com</a> or <a href="tel:+919489038346">+91 94890 38346</a>.
+      </p>
+    </div>
+  </div>
+
+  <!-- 3. Terms of Service Modal -->
+  <div class="modal-backdrop" id="termsModal" style="display: none;">
+    <div class="modal-sheet">
+      <button class="modal-close-btn" onclick="closeModal('termsModal')">&times;</button>
+      <h3 class="modal-heading">Terms of Service</h3>
+      <p class="modal-description">
+        Submitting a booking enquiry through this website records your travel request and connects you with our dispatch team on WhatsApp. A trip is confirmed only after our team confirms vehicle availability and final fare directly with you.
+      </p>
+      <p class="modal-description">
+        Toll, state permit, and parking charges (if applicable) are clarified transparently on WhatsApp prior to trip confirmation.
+      </p>
     </div>
   </div>
 

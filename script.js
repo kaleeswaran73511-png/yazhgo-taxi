@@ -30,7 +30,56 @@ document.addEventListener('DOMContentLoaded', () => {
   initDateDefaultsIST();
   initMobileMenuEvents();
   initDateListeners();
+  initHeroArrivalPlayback();
 });
+
+function initHeroArrivalPlayback() {
+  const stage = document.getElementById('heroArrivalStage');
+  const video = document.getElementById('heroArrivalVideo');
+  if (!stage || !video) return;
+
+  const showStaticFallback = () => {
+    try {
+      video.pause();
+    } catch (_) {
+      // ignore
+    }
+    stage.classList.add('is-static');
+  };
+
+  const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const saveData = Boolean(navigator.connection && navigator.connection.saveData);
+
+  if (prefersReduced || saveData) {
+    showStaticFallback();
+    return;
+  }
+
+  try {
+    if (sessionStorage.getItem('yazhgo_hero_arrival_played') === '1') {
+      showStaticFallback();
+      return;
+    }
+  } catch (_) {
+    // ignore storage access errors
+  }
+
+  video.addEventListener('error', showStaticFallback, { once: true });
+  video.addEventListener('ended', () => {
+    try {
+      sessionStorage.setItem('yazhgo_hero_arrival_played', '1');
+    } catch (_) {
+      // ignore
+    }
+  }, { once: true });
+
+  const playPromise = video.play();
+  if (playPromise && typeof playPromise.catch === 'function') {
+    playPromise.catch(() => {
+      showStaticFallback();
+    });
+  }
+}
 
 function initLucide() {
   if (window.lucide && typeof window.lucide.createIcons === 'function') {
@@ -263,6 +312,11 @@ function onVehicleSelectChange() {
   const vSelect = document.getElementById('vehicleSelect');
   if (vSelect) {
     appState.selectedVehicle = vSelect.value;
+    const pax = parseInt(document.getElementById('passengerSelect')?.value || '1', 10);
+    const meta = VEHICLES_META.VEHICLES[vSelect.value];
+    if (meta && pax > meta.maxPassengers) {
+      showToast(`${meta.shortName} supports up to ${meta.maxPassengers} passengers. Please adjust passengers or choose SUV/Crysta.`, 'error');
+    }
   }
 }
 
@@ -301,6 +355,58 @@ function clearBookingError() {
   }
 }
 
+function normalizeIndianPhone(rawPhone) {
+  let digits = String(rawPhone || '').replace(/[^\d]/g, '');
+  if (digits.length === 12 && digits.startsWith('91')) {
+    digits = digits.slice(2);
+  } else if (digits.length === 11 && digits.startsWith('0')) {
+    digits = digits.slice(1);
+  }
+  return digits;
+}
+
+function resetBookingForm() {
+  const form = document.getElementById('bookingForm');
+  if (form) form.reset();
+
+  clearBookingError();
+  const statusBanner = document.getElementById('bookingStatusBanner');
+  if (statusBanner) {
+    statusBanner.textContent = '';
+    statusBanner.style.display = 'none';
+  }
+
+  switchCategory('outstation');
+  setTripMode('one-way');
+
+  const vSelect = document.getElementById('vehicleSelect');
+  if (vSelect) {
+    vSelect.value = 'sedan';
+    appState.selectedVehicle = 'sedan';
+  }
+
+  const today = getTodayIST();
+  const dateInput = document.getElementById('pickupDateInput');
+  if (dateInput) {
+    dateInput.min = today;
+    dateInput.value = today;
+  }
+  const returnDateInput = document.getElementById('returnDateInput');
+  if (returnDateInput) {
+    returnDateInput.min = today;
+    returnDateInput.value = '';
+  }
+
+  const now = new Date();
+  now.setMinutes(now.getMinutes() + 30);
+  const hh = String(now.getHours()).padStart(2, '0');
+  const mm = String(now.getMinutes()).padStart(2, '0');
+  const timeInput = document.getElementById('pickupTimeInput');
+  if (timeInput) timeInput.value = `${hh}:${mm}`;
+
+  showToast('Booking form cleared.', 'info');
+}
+
 function validateBookingInputs() {
   const pickup = document.getElementById('pickupInput').value.trim();
   const drop = document.getElementById('dropInput').value.trim();
@@ -309,7 +415,8 @@ function validateBookingInputs() {
   const returnDate = document.getElementById('returnDateInput')?.value || '';
   const passengers = parseInt(document.getElementById('passengerSelect').value, 10);
   const name = document.getElementById('custName').value.trim();
-  const phone = document.getElementById('custPhone').value.trim().replace(/\s+/g, '');
+  const phoneInputEl = document.getElementById('custPhone');
+  const phone = normalizeIndianPhone(phoneInputEl.value);
   const additionalRequirements = document.getElementById('additionalReqs')?.value.trim() || '';
 
   const todayIST = getTodayIST();
@@ -326,8 +433,9 @@ function validateBookingInputs() {
 
   if (name.length < 2) return { ok: false, message: 'Please enter your full name (at least 2 characters).' };
   if (!/^[6-9][0-9]{9}$/.test(phone)) {
-    return { ok: false, message: 'Please enter a valid 10-digit Indian mobile number (starting with 6–9).' };
+    return { ok: false, message: 'Please enter a valid 10-digit Indian mobile number (with or without +91, starting with 6–9).' };
   }
+  phoneInputEl.value = phone;
 
   const selection = VEHICLES_META.validateTripSelection({
     vehicle: appState.selectedVehicle,
@@ -337,6 +445,15 @@ function validateBookingInputs() {
 
   if (!selection.valid) {
     return { ok: false, message: selection.error };
+  }
+
+  const vehicleMeta = VEHICLES_META.VEHICLES[selection.vehicleKey];
+  const maxPax = vehicleMeta ? vehicleMeta.maxPassengers : 7;
+  if (passengers > maxPax) {
+    return {
+      ok: false,
+      message: `${vehicleMeta.shortName} supports up to ${maxPax} passengers. Please select SUV or Innova Crysta for ${passengers} passengers.`
+    };
   }
 
   return {
@@ -372,12 +489,24 @@ async function handleBookingSubmit(event) {
   }
 
   const submitBtn = document.getElementById('bookingSubmitBtn');
+  const statusBanner = document.getElementById('bookingStatusBanner');
   appState.isSubmitting = true;
   if (submitBtn) {
     submitBtn.disabled = true;
     submitBtn.innerHTML = `<span>Submitting Enquiry...</span> <i data-lucide="loader-2"></i>`;
     initLucide();
   }
+  if (statusBanner) {
+    statusBanner.textContent = '';
+    statusBanner.style.display = 'none';
+  }
+
+  const coldStartTimer = setTimeout(() => {
+    if (statusBanner && appState.isSubmitting) {
+      statusBanner.textContent = 'Connecting to YazhGo booking server (waking up server, please wait a few seconds)...';
+      statusBanner.style.display = 'block';
+    }
+  }, 4500);
 
   try {
     const response = await fetch(`${API_BASE_URL}/api/bookings`, {
@@ -437,6 +566,11 @@ async function handleBookingSubmit(event) {
     showBookingError(offlineMsg);
     showToast(offlineMsg, 'error');
   } finally {
+    clearTimeout(coldStartTimer);
+    if (statusBanner) {
+      statusBanner.textContent = '';
+      statusBanner.style.display = 'none';
+    }
     appState.isSubmitting = false;
     if (submitBtn) {
       submitBtn.disabled = false;
@@ -577,10 +711,6 @@ function closeModal(id) {
     modal.style.display = 'none';
     document.body.style.overflow = '';
   }
-}
-
-function openVideoModal() {
-  openModal('videoModal');
 }
 
 function openAboutModal() {

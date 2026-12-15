@@ -61,4 +61,117 @@ const auth = require('../auth');
   assert.strictEqual(auth.verifySessionToken(token + 'tampered'), null);
 }
 
-console.log('All YazhGo booking enquiry & security tests passed!');
+// 6. Stage 1 & 2 Regression Tests: Capacity, Phone Normalization, CORS, Assets
+const fs = require('fs');
+const path = require('path');
+const http = require('http');
+
+async function runHttpAndAssetTests() {
+  // Check HTML & static assets integrity
+  const rootDir = path.join(__dirname, '..');
+  const html = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf-8');
+  const pubHtml = fs.readFileSync(path.join(rootDir, 'public', 'index.html'), 'utf-8');
+  assert.strictEqual(html, pubHtml, 'index.html and public/index.html must be in sync');
+  assert.ok(!html.includes('href="#"'), 'No dead href="#" links should remain in index.html');
+  assert.ok(!html.includes('videoModal'), 'Dead videoModal should be removed');
+  assert.ok(html.includes('favicon.ico'), 'favicon.ico link should be present');
+  assert.ok(html.includes('https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js'), 'Lucide CDN must be pinned');
+
+  const imgRegex = /<img\s+[^>]*src="([^"]+)"/g;
+  let match;
+  while ((match = imgRegex.exec(html)) !== null) {
+    const src = match[1];
+    assert.ok(fs.existsSync(path.join(rootDir, src)), `Missing root image: ${src}`);
+    assert.ok(fs.existsSync(path.join(rootDir, 'public', src)), `Missing public image: ${src}`);
+  }
+
+  // Test Express endpoints & CORS on ephemeral port (no prod DB touched)
+  process.env.ALLOWED_ORIGIN = 'https://yazhgo-taxi.vercel.app,https://kaleeswaran73511-png.github.io';
+  delete process.env.DATABASE_URL;
+  const app = require('../server');
+
+  const server = http.createServer(app);
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const port = server.address().port;
+  const baseUrl = `http://127.0.0.1:${port}`;
+
+  try {
+    // Health endpoint returns 503 cleanly when DATABASE_URL is absent
+    const healthRes = await fetch(`${baseUrl}/api/health`);
+    assert.strictEqual(healthRes.status, 503);
+    const healthJson = await healthRes.json();
+    assert.strictEqual(healthJson.database, 'unavailable');
+
+    // Vehicles endpoint
+    const vehRes = await fetch(`${baseUrl}/api/vehicles`);
+    assert.strictEqual(vehRes.status, 200);
+    const vehJson = await vehRes.json();
+    assert.strictEqual(vehJson.vehicles.sedan.maxPassengers, 4);
+
+    // CORS approved origin
+    const corsOk = await fetch(`${baseUrl}/api/vehicles`, {
+      headers: { Origin: 'https://yazhgo-taxi.vercel.app' }
+    });
+    assert.strictEqual(corsOk.status, 200);
+    assert.strictEqual(corsOk.headers.get('access-control-allow-origin'), 'https://yazhgo-taxi.vercel.app');
+
+    // CORS unapproved origin rejected
+    const corsBad = await fetch(`${baseUrl}/api/vehicles`, {
+      headers: { Origin: 'https://evil.example.com' }
+    });
+    assert.strictEqual(corsBad.status, 403);
+    assert.strictEqual(corsBad.headers.get('access-control-allow-origin'), null);
+
+    // Passenger capacity enforcement (5 passengers on Sedan -> 400)
+    const today = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+    const capRes = await fetch(`${baseUrl}/api/bookings`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: 'Test Customer',
+        phone: '+91 98765 43210',
+        pickup: 'Chennai',
+        drop: 'Madurai',
+        tripType: 'outstation',
+        tripMode: 'one-way',
+        vehicle: 'sedan',
+        passengers: 5,
+        pickupDate: today,
+        pickupTime: '10:00'
+      })
+    });
+    assert.strictEqual(capRes.status, 400);
+    const capJson = await capRes.json();
+    assert.ok(capJson.message.includes('Sedan supports up to 4 passengers'), `Unexpected error: ${capJson.message}`);
+
+    // Phone normalization passes validation & hits 503 (DB unavailable) rather than 400
+    const phoneOkRes = await fetch(`${baseUrl}/api/bookings`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: 'Test Customer',
+        phone: '+91 98765 43210',
+        pickup: 'Chennai',
+        drop: 'Madurai',
+        tripType: 'outstation',
+        tripMode: 'one-way',
+        vehicle: 'sedan',
+        passengers: 4,
+        pickupDate: today,
+        pickupTime: '10:00'
+      })
+    });
+    assert.strictEqual(phoneOkRes.status, 503);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
+}
+
+runHttpAndAssetTests()
+  .then(() => {
+    console.log('All YazhGo booking enquiry & security tests passed!');
+  })
+  .catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
