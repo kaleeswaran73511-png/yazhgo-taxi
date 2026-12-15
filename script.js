@@ -9,7 +9,9 @@
 const RUNTIME_CONFIG = window.__YAZHGO_CONFIG__ || {};
 const API_BASE_URL = (
   RUNTIME_CONFIG.API_BASE_URL ||
-  (window.location.hostname.includes('github.io') ? 'https://yazhgo-taxi.onrender.com' : '')
+  (window.location.hostname.includes('github.io') || window.location.hostname.includes('vercel.app')
+    ? 'https://yazhgo-taxi.onrender.com'
+    : '')
 ).replace(/\/+$/, '');
 
 const BUSINESS_WHATSAPP = RUNTIME_CONFIG.WHATSAPP_NUMBER || '919489038346';
