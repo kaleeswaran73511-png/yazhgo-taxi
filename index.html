@@ -20,10 +20,7 @@
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
 
-  <!-- Leaflet Interactive GIS Map -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-
-  <link rel="stylesheet" href="style.css?v=20261207">
+  <link rel="stylesheet" href="style.css?v=20261215">
 </head>
 <body>
 
@@ -314,57 +311,43 @@
             </form>
           </div>
 
-          <!-- Right Side: Accurate Tamil Nadu 38-District Interactive Route Map -->
-          <div class="route-map-panel">
-            <div class="map-card-inner tn-map-card">
-              <div class="map-header">
+          <!-- Right Side: Geographically Accurate Tamil Nadu 38-District Route Network Map -->
+          <div class="route-map-panel" id="route-network">
+            <div class="map-card-inner">
+              <div class="map-header route-network-header">
                 <div class="map-badge"><i data-lucide="compass"></i> Tamil Nadu Route Network</div>
-                <h3 class="map-title">All 38 Districts &amp; Major Hubs</h3>
-                <p class="map-sub">Click any city photo on the map to inspect routes or set pickup/drop. Zoom &amp; pan enabled.</p>
+                <h3 class="map-title">Our Tamil Nadu Route Network</h3>
+                <p class="map-sub">Explore Tamil Nadu with YazhGo Taxi &mdash; all 38 districts &amp; 16 major hubs.</p>
               </div>
 
-              <!-- Interactive Leaflet GIS Map Canvas -->
-              <div class="tn-map-stage">
-                <div id="tnRouteMap" class="tn-leaflet-map" aria-label="Interactive Tamil Nadu 38-District Route Network Map"></div>
-
-                <!-- Map Legend -->
-                <div class="tn-map-legend" aria-label="Map Legend">
-                  <span class="legend-item"><span class="legend-swatch swatch-district"></span> 38 TN Districts</span>
-                  <span class="legend-item"><span class="legend-swatch swatch-hub"></span> City Hub</span>
-                  <span class="legend-item"><span class="legend-swatch swatch-route"></span> Illustrative Connection</span>
-                </div>
-
-                <!-- Honest Fallback if Map/GeoJSON Unavailable -->
-                <div id="tnMapFallback" class="tn-map-fallback" style="display: none;">
-                  <i data-lucide="map-off"></i>
-                  <p>Interactive map is temporarily unavailable. Select a destination below to pre-fill your trip.</p>
-                </div>
-
-                <!-- Selected Destination Detail Card (on Marker Click) -->
-                <div id="tnMapDetailCard" class="tn-detail-card" style="display: none;">
-                  <button type="button" class="tn-detail-close" onclick="window.tnCloseDetail()" aria-label="Close destination details">&times;</button>
-                  <div class="tn-detail-top">
-                    <img id="tnDetailImg" src="" alt="" class="tn-detail-thumb">
-                    <div class="tn-detail-info">
-                      <h4 id="tnDetailTitle">City</h4>
-                      <span id="tnDetailDistrict" class="tn-detail-district">District</span>
-                      <p id="tnDetailDesc" class="tn-detail-desc"></p>
-                    </div>
-                  </div>
-                  <div class="tn-detail-routes-wrap">
-                    <span class="tn-detail-routes-label">Illustrative Connections:</span>
-                    <div id="tnDetailRoutes" class="tn-detail-routes"></div>
-                  </div>
-                  <div class="tn-detail-actions">
-                    <button type="button" class="btn-tn-action" onclick="window.tnSetAsPickup()">Set Pickup</button>
-                    <button type="button" class="btn-tn-action" onclick="window.tnSetAsDrop()">Set Drop</button>
-                    <button type="button" class="btn-tn-book" onclick="window.tnBookFromActive()">Book a Taxi &rarr;</button>
-                  </div>
-                </div>
+              <div class="route-map-container">
+                <img
+                  src="images/tamil-nadu-route-map.svg"
+                  onerror="this.onerror=null;this.src='images/tamil-nadu-route-map.png';"
+                  alt="Geographical map of Tamil Nadu showing all 38 district boundaries, 16 major destinations, and illustrative YazhGo Taxi connections"
+                  class="tamil-nadu-route-map"
+                  width="1120"
+                  height="1360"
+                  loading="lazy"
+                  decoding="async"
+                />
               </div>
 
-              <!-- Quick City Thumbnail Strip (Great for Mobile Touch Selection) -->
-              <div class="tn-mobile-city-strip" id="tnMobileCityList" aria-label="Tamil Nadu Destinations"></div>
+              <!-- Quick City Selection Strip (Keyboard & Mobile Accessible) -->
+              <div class="tn-quick-cities" aria-label="Quick Select Destination">
+                <button type="button" class="tn-city-chip" onclick="selectDestination('Chennai', 150)">Chennai</button>
+                <button type="button" class="tn-city-chip" onclick="selectDestination('Coimbatore', 510)">Coimbatore</button>
+                <button type="button" class="tn-city-chip" onclick="selectDestination('Madurai', 460)">Madurai</button>
+                <button type="button" class="tn-city-chip" onclick="selectDestination('Tiruchirappalli', 330)">Trichy</button>
+                <button type="button" class="tn-city-chip" onclick="selectDestination('Salem', 340)">Salem</button>
+                <button type="button" class="tn-city-chip" onclick="selectDestination('Thanjavur', 340)">Thanjavur</button>
+                <button type="button" class="tn-city-chip" onclick="selectDestination('Ooty', 560)">Ooty</button>
+                <button type="button" class="tn-city-chip" onclick="selectDestination('Rameswaram', 560)">Rameswaram</button>
+                <button type="button" class="tn-city-chip" onclick="selectDestination('Kanyakumari', 705)">Kanyakumari</button>
+                <button type="button" class="tn-city-chip" onclick="selectDestination('Vellore', 140)">Vellore</button>
+                <button type="button" class="tn-city-chip" onclick="selectDestination('Kodaikanal', 525)">Kodaikanal</button>
+                <button type="button" class="tn-city-chip" onclick="selectDestination('Yercaud', 360)">Yercaud</button>
+              </div>
 
               <!-- Quick Route Selector Strip -->
               <div class="popular-route-strip">
@@ -1000,11 +983,9 @@
   <!-- Toast Notification Container -->
   <div id="toastContainer" class="toast-stack-container"></div>
 
-  <!-- Runtime Config, Shared Pricing, Leaflet GIS & Scripts -->
-  <script src="env-config.js?v=20261207"></script>
-  <script src="shared/pricing.js?v=20261207"></script>
-  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script src="script.js?v=20261207"></script>
-  <script src="tn-route-map.js?v=20261207"></script>
+  <!-- Runtime Config, Shared Pricing & Main JavaScript -->
+  <script src="env-config.js?v=20261215"></script>
+  <script src="shared/pricing.js?v=20261215"></script>
+  <script src="script.js?v=20261215"></script>
 </body>
 </html>

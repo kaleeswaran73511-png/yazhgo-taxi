@@ -99,3 +99,20 @@ cp .env.example .env
 | `GET` | `/api/admin/bookings` | Admin Bearer Token | Search/filter bookings & view KPI stats |
 | `PATCH` | `/api/admin/bookings/:id` | Admin Bearer Token | Update booking status (`Pending`/`Confirmed`/`Completed`/`Cancelled`) |
 | `DELETE` | `/api/admin/bookings/:id` | Admin Bearer Token | Delete a booking record |
+
+---
+
+## 8. Tamil Nadu 38-District Route Network Map (Vercel-Safe Static SVG)
+
+The Route Network map is pre-generated as a **100% self-contained static SVG and high-resolution PNG** inside `public/images/`:
+- `public/images/tamil-nadu-route-map.svg` (all 38 Tamil Nadu districts, 16 geolocated destinations, 12 illustrative schematic route connections, and embedded Base64 WebP destination callout thumbnails)
+- `public/images/tamil-nadu-route-map.png` (high-resolution PNG fallback)
+- `public/images/destinations/*.webp` (16 optimized local destination thumbnails)
+
+Because it has **zero runtime GeoJSON fetches, zero external tile servers, and zero Leaflet dependencies**, it renders reliably on **Vercel**, **Render**, **GitHub Pages**, and offline/local dev.
+
+- **Geographic Data Source & Attribution:** District boundaries sourced from `datta07/INDIAN-SHAPEFILES` (`STATES/TAMIL NADU/TAMIL NADU_DISTRICTS.geojson`, 38 current districts), stored locally in `data/tamilnadu-districts.geojson`.
+- **Regenerating the Map:**
+  ```bash
+  python scripts/generate_tn_map.py
+  ```
