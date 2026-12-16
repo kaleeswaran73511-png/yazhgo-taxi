@@ -867,10 +867,13 @@ button {
 /* Right Side: Map & Route Showcase */
 .route-map-panel {
   min-width: 0;
-  background-color: var(--color-cream-card);
+  background-color: var(--color-dark-bg);
+  background-image:
+    radial-gradient(ellipse at 75% 30%, rgba(197, 160, 89, 0.14) 0%, transparent 55%),
+    radial-gradient(ellipse at 20% 80%, rgba(34, 40, 31, 0.8) 0%, transparent 60%);
   border-radius: var(--radius-card);
   padding: 30px;
-  border: 1px solid var(--color-border-warm);
+  border: 1px solid rgba(197, 160, 89, 0.28);
   box-shadow: var(--shadow-card);
 }
 
@@ -890,13 +893,13 @@ button {
   font-family: var(--font-serif);
   font-size: 1.55rem;
   font-weight: 700;
-  color: var(--color-text-dark);
+  color: #FFFFFF;
   margin-bottom: 4px;
 }
 
 .map-sub {
   font-size: 0.88rem;
-  color: var(--color-text-muted);
+  color: #D6D2CA;
   margin-bottom: 20px;
 }
 
@@ -904,8 +907,8 @@ button {
   width: 100%;
   border-radius: var(--radius-md);
   overflow: hidden;
-  border: 1px solid rgba(212, 175, 106, 0.35);
-  background: #070E1C;
+  border: 1px solid rgba(197, 160, 89, 0.35);
+  background: #F7F3EA;
   margin-bottom: 16px;
 }
 
@@ -929,9 +932,9 @@ button {
   align-items: center;
   padding: 6px 12px;
   border-radius: var(--radius-pill);
-  background: #FAF6F0;
-  border: 1px solid var(--color-border-warm);
-  color: var(--color-text-dark);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(197, 160, 89, 0.28);
+  color: var(--color-text-light);
   font-size: 0.78rem;
   font-weight: 700;
   cursor: pointer;
@@ -939,9 +942,9 @@ button {
 }
 
 .tn-city-chip:hover {
-  background: var(--color-dark-bg);
-  color: #FFFFFF;
-  border-color: var(--color-dark-bg);
+  background: var(--color-gold);
+  color: var(--color-dark-bg);
+  border-color: var(--color-gold);
 }
 
 .popular-route-strip {
@@ -953,25 +956,25 @@ button {
 .strip-label {
   font-size: 0.82rem;
   font-weight: 700;
-  color: var(--color-text-dark);
+  color: var(--color-gold);
 }
 
 .route-pill-btn {
   text-align: left;
-  background: #FAF6F0;
-  border: 1px solid var(--color-border-warm);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(197, 160, 89, 0.28);
   padding: 8px 14px;
   border-radius: var(--radius-sm);
   font-size: 0.85rem;
   font-weight: 600;
-  color: var(--color-text-dark);
+  color: var(--color-text-light);
   transition: var(--transition-smooth);
 }
 
 .route-pill-btn:hover {
-  background: var(--color-dark-bg);
-  color: #FFFFFF;
-  border-color: var(--color-dark-bg);
+  background: var(--color-gold);
+  color: var(--color-dark-bg);
+  border-color: var(--color-gold);
   transform: translateX(4px);
 }
 
@@ -1156,6 +1159,7 @@ button {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: 22% 75%;
 }
 
 .outstation-photo-overlay {
