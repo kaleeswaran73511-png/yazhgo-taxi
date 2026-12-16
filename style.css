@@ -1238,25 +1238,53 @@ button {
   font-weight: 800;
 }
 
-.fleet-card-extra {
+.fleet-card-meta {
+  padding-bottom: 10px;
+}
+
+.fleet-capacity {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--color-text-dark);
+  margin-bottom: 2px;
+}
+
+.fleet-service-note {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  line-height: 1.35;
+}
+
+.fleet-batta-row {
   border-top: 1px solid #EFEAE2;
   border-bottom: 1px solid #EFEAE2;
   padding: 10px 0;
-  margin-bottom: 18px;
-}
-
-.extra-batta {
+  margin-bottom: 10px;
   font-size: 0.95rem;
-  font-weight: 700;
   color: var(--color-text-dark);
-  margin-bottom: 4px;
 }
 
-.extra-terms {
+.batta-label {
+  font-weight: 600;
+}
+
+.batta-amount {
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: var(--color-text-dark);
+}
+
+.fleet-terms-note {
   font-size: 0.78rem;
   font-weight: 600;
-  color: #D9534F;
-  line-height: 1.35;
+  color: #C94A45;
+  line-height: 1.4;
+  margin-bottom: 16px;
+}
+
+.fleet-card-body .btn {
+  margin-top: auto;
 }
 
 /* ==========================================================================
