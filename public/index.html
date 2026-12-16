@@ -10,7 +10,7 @@
   <meta property="og:title" content="YazhGo Taxi — Outstation &amp; One-Way Drop Taxi Enquiry">
   <meta property="og:description" content="Submit your travel details and discuss vehicle availability and fare directly with YazhGo Taxi on WhatsApp.">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="https://yazhgo-taxi.vercel.app/images/hero-sedan-final.webp">
+  <meta property="og:image" content="https://yazhgo-taxi.vercel.app/images/hero-cinematic-bg.webp">
   <link rel="canonical" href="https://yazhgo-taxi.vercel.app/">
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -94,15 +94,41 @@
          SECTION 1: HERO ("YOUR RIDE. OUR PRIORITY.")
          ========================================================================= -->
     <section class="hero-section" id="hero">
-      <div class="hero-overlay"></div>
+      <div class="hero-bg-scene" aria-hidden="true">
+        <div class="hero-arrival-stage" id="heroArrivalStage">
+          <video
+            id="heroArrivalVideo"
+            class="hero-bg-video"
+            width="960"
+            height="540"
+            autoplay
+            muted
+            playsinline
+            preload="auto"
+            poster="images/hero-sedan-final.webp"
+            aria-label="White YazhGo compact sedan with YAZH number plate arriving smoothly from the right"
+          >
+            <source src="images/hero-sedan-arrival.webm" type="video/webm">
+            <source src="images/hero-sedan-arrival.mp4" type="video/mp4">
+          </video>
+          <img
+            id="heroArrivalFallback"
+            src="images/hero-sedan-final.webp"
+            alt="YazhGo white compact sedan with custom YAZH front number plate"
+            class="hero-bg-video hero-car-fallback"
+            width="960"
+            height="540"
+            loading="eager"
+          >
+        </div>
+      </div>
       <div class="container hero-container">
         <div class="hero-grid">
-          
-          <!-- Hero Text -->
+          <!-- Hero Text (Left) -->
           <div class="hero-text-content">
             <span class="hero-tagline">YOUR RIDE. OUR PRIORITY.</span>
             <h1 class="hero-headline">
-              Book Your Taxi Anytime, Anywhere
+              Book Your Taxi<br>Anytime, Anywhere
             </h1>
             <p class="hero-subhead">
               Safe &bull; Comfortable &bull; Affordable
@@ -113,59 +139,40 @@
               </a>
             </div>
           </div>
-
-          <!-- Hero Car Arrival Showcase (Pre-rendered 2D Animation + WebP Fallback) -->
-          <div class="hero-image-wrapper">
-            <div class="hero-car-frame hero-arrival-stage" id="heroArrivalStage">
-              <video
-                id="heroArrivalVideo"
-                class="hero-car-img hero-car-video"
-                width="960"
-                height="540"
-                autoplay
-                muted
-                playsinline
-                preload="auto"
-                poster="images/hero-sedan-final.webp"
-                aria-label="White YazhGo compact sedan with YAZH number plate arriving and stopping"
-              >
-                <source src="images/hero-sedan-arrival.webm" type="video/webm">
-                <source src="images/hero-sedan-arrival.mp4" type="video/mp4">
-              </video>
-              <img
-                id="heroArrivalFallback"
-                src="images/hero-sedan-final.webp"
-                alt="White YazhGo compact sedan taxi with custom YAZH front number plate"
-                class="hero-car-img hero-car-fallback"
-                width="960"
-                height="540"
-                loading="eager"
-              >
-            </div>
-          </div>
-
         </div>
       </div>
 
-      <!-- Overlapping Floating Trust Bar (Card overlapping transition) -->
+      <!-- Wide Benefits / Trust Bar -->
       <div class="trust-bar-container">
         <div class="container">
           <div class="trust-bar-card">
             <div class="trust-item">
               <div class="trust-icon"><i data-lucide="shield-check"></i></div>
-              <div class="trust-title">Trusted &amp; Safe Rides</div>
+              <div class="trust-copy">
+                <div class="trust-title">Trusted &amp; Safe Rides</div>
+                <div class="trust-sub">Police-verified chauffeurs</div>
+              </div>
             </div>
             <div class="trust-item">
               <div class="trust-icon"><i data-lucide="clock"></i></div>
-              <div class="trust-title">On-Time Service</div>
+              <div class="trust-copy">
+                <div class="trust-title">On-Time Service</div>
+                <div class="trust-sub">Always on schedule</div>
+              </div>
             </div>
             <div class="trust-item">
               <div class="trust-icon"><i data-lucide="headphones"></i></div>
-              <div class="trust-title">24/7 Customer Support</div>
+              <div class="trust-copy">
+                <div class="trust-title">24/7 Customer Support</div>
+                <div class="trust-sub">We&rsquo;re here anytime</div>
+              </div>
             </div>
             <div class="trust-item">
               <div class="trust-icon"><i data-lucide="award"></i></div>
-              <div class="trust-title">Direct WhatsApp Quotes</div>
+              <div class="trust-copy">
+                <div class="trust-title">Affordable Packages</div>
+                <div class="trust-sub">Transparent pricing</div>
+              </div>
             </div>
           </div>
         </div>
@@ -730,10 +737,10 @@
 
           </div>
 
-          <!-- Right Arched Highway Image -->
+          <!-- Right Asymmetric Golden-Hour Driving Frame -->
           <div class="about-right-pane">
             <div class="arched-window-wrapper">
-              <img src="images/sunset-drive.webp" alt="Ride Better, Live Better Sunset Drive" class="arched-img" width="1000" height="667" loading="lazy">
+              <img src="images/sunset-drive.webp" alt="Golden-hour view from inside a YazhGo sedan travelling along a scenic Tamil Nadu hill road at sunset" class="arched-img" width="864" height="1152" loading="lazy">
               <div class="cursive-badge">
                 <span>Ride Better, Live Better</span>
               </div>

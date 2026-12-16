@@ -55,15 +55,6 @@ function initHeroArrivalPlayback() {
     return;
   }
 
-  try {
-    if (sessionStorage.getItem('yazhgo_hero_arrival_played') === '1') {
-      showStaticFallback();
-      return;
-    }
-  } catch (_) {
-    // ignore storage access errors
-  }
-
   video.addEventListener('error', showStaticFallback, { once: true });
   video.addEventListener('ended', () => {
     try {
